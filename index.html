@@ -1,0 +1,3038 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#9B2335" />
+  <title>Performance Feedback — Teacher App</title>
+  <style>
+    /* ============================================================
+       CANADIAN AUTUMN DESIGN SYSTEM — ZERO EXTERNAL DEPENDENCIES
+       ============================================================ */
+    :root {
+      --maple: #9B2335;
+      --maple-dark: #7A1B29;
+      --maple-soft: #F9EBEF;
+      --amber: #C85A17;
+      --amber-dark: #A14610;
+      --amber-soft: #FCF0E6;
+      --ochre: #D49A2A;
+      --ochre-soft: #FBF4E4;
+      --ochre-text: #7A5408;
+      --pine: #3B6B4C;
+      --pine-dark: #2C5239;
+      --pine-soft: #E9F2EC;
+      --cream: #FAF5EE;
+      --parchment: #F1E8DC;
+      --surface: #FFFFFF;
+      --border: #E2D5C3;
+      --espresso: #2C1E18;
+      --muted: #6C5B4E;
+      --danger: #B42318;
+      --danger-soft: #FEECEB;
+      --radius: 14px;
+      --radius-sm: 10px;
+      --shadow: 0 2px 10px rgba(44, 30, 24, 0.06);
+      --shadow-lg: 0 12px 32px rgba(44, 30, 24, 0.18);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--parchment);
+      color: var(--espresso);
+      -webkit-tap-highlight-color: transparent;
+      line-height: 1.45;
+      min-height: 100vh;
+    }
+
+    body {
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+      color: inherit;
+    }
+
+    button { cursor: pointer; border: none; background: none; }
+    button:active { transform: scale(0.985); }
+
+    input, select, textarea {
+      width: 100%;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.9rem;
+      color: var(--espresso);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--maple);
+      box-shadow: 0 0 0 3px rgba(155, 35, 53, 0.14);
+      background: var(--surface);
+    }
+
+    textarea { resize: vertical; }
+
+    label.field-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--espresso);
+      margin-bottom: 4px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* ============================================================
+       LAYOUT: HEADER, MAIN, BOTTOM NAV
+       ============================================================ */
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      box-shadow: 0 1px 4px rgba(44, 30, 24, 0.04);
+    }
+
+    .header-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--maple), var(--maple-dark));
+      color: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 0 2px 8px rgba(155, 35, 53, 0.25);
+    }
+
+    .brand-meta { min-width: 0; flex: 1; }
+
+    .class-switcher {
+      width: auto;
+      max-width: 240px;
+      padding: 2px 6px;
+      font-weight: 800;
+      font-size: 0.95rem;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .class-switcher:hover {
+      background: var(--cream);
+      border-color: var(--border);
+    }
+
+    .header-subtitle {
+      margin: 0;
+      padding-left: 6px;
+      font-size: 0.72rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .main-container {
+      flex: 1;
+      width: 100%;
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 16px 16px calc(86px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.97);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+      box-shadow: 0 -4px 16px rgba(44, 30, 24, 0.06);
+    }
+
+    .bottom-nav-inner {
+      max-width: 820px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      height: 62px;
+    }
+
+    .nav-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      color: var(--muted);
+      font-size: 0.68rem;
+      font-weight: 600;
+      transition: color 0.15s;
+    }
+
+    .nav-btn.active {
+      color: var(--maple);
+      font-weight: 800;
+    }
+
+    .nav-btn svg { width: 20px; height: 20px; }
+
+    /* ============================================================
+       CARDS, GRIDS, BUTTONS, BADGES
+       ============================================================ */
+    .card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-white {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px;
+    }
+
+    .card-title {
+      margin: 0 0 10px 0;
+      font-size: 0.78rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    @media (min-width: 600px) {
+      .kpi-grid { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .kpi-card {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+
+    .kpi-label { font-size: 0.74rem; font-weight: 600; color: var(--muted); }
+    .kpi-value { font-size: 1.75rem; font-weight: 800; margin: 2px 0; color: var(--espresso); }
+    .kpi-sub { font-size: 0.7rem; color: var(--muted); }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 560px) {
+      .grid-2 { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    @media (min-width: 600px) {
+      .grid-4 { grid-template-columns: repeat(4, 1fr); }
+    }
+
+    .flex-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .flex-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stack { display: flex; flex-direction: column; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 0.82rem;
+      font-weight: 700;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-block { width: 100%; }
+    .btn-sm { min-height: 32px; padding: 5px 10px; font-size: 0.75rem; }
+
+    .btn-maple { background: var(--maple); color: #fff; }
+    .btn-maple:hover { background: var(--maple-dark); }
+
+    .btn-pine { background: var(--pine); color: #fff; }
+    .btn-pine:hover { background: var(--pine-dark); }
+
+    .btn-amber { background: var(--amber); color: #fff; }
+    .btn-amber:hover { background: var(--amber-dark); }
+
+    .btn-ochre {
+      background: var(--ochre-soft);
+      color: var(--espresso);
+      border: 1px solid var(--ochre);
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--espresso);
+      border: 1px solid var(--border);
+    }
+
+    .btn-outline:hover { background: var(--cream); }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .btn-danger-outline {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(180, 35, 24, 0.3);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .badge-pine { background: var(--pine-soft); color: var(--pine-dark); }
+    .badge-ochre { background: var(--ochre-soft); color: var(--ochre-text); border: 1px solid rgba(212, 154, 42, 0.45); }
+    .badge-maple { background: var(--maple-soft); color: var(--maple); }
+    .badge-amber { background: var(--amber-soft); color: var(--amber-dark); }
+
+    /* ============================================================
+       RUBRIC BUTTONS, FEEDBACK CHIPS, LEARNING SKILLS
+       ============================================================ */
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 4px;
+    }
+
+    .level-btn {
+      min-height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--cream);
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--espresso);
+    }
+
+    .level-btn.active {
+      background: var(--maple);
+      border-color: var(--maple);
+      color: #fff;
+      box-shadow: 0 2px 6px rgba(155, 35, 53, 0.25);
+    }
+
+    .ls-btn {
+      width: 30px;
+      height: 30px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .ls-btn.active {
+      background: var(--pine);
+      border-color: var(--pine);
+      color: #fff;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 600;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--espresso);
+      transition: all 0.12s;
+    }
+
+    .chip-strength { border-color: rgba(59, 107, 76, 0.35); color: var(--pine); }
+    .chip-strength.on { background: var(--pine-soft); border-color: var(--pine); color: var(--pine-dark); font-weight: 800; }
+
+    .chip-improve { border-color: rgba(200, 90, 23, 0.4); color: var(--amber); }
+    .chip-improve.on { background: var(--amber-soft); border-color: var(--amber); color: var(--amber-dark); font-weight: 800; }
+
+    /* ============================================================
+       SUB-TABS, ACTIVITY FEED, PRIVACY NOTICE
+       ============================================================ */
+    .subtab-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 4px;
+      margin-bottom: 14px;
+    }
+
+    .subtab-btn {
+      min-height: 38px;
+      border-radius: 9px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .subtab-btn.active {
+      background: var(--maple);
+      color: #fff;
+    }
+
+    .activity-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.8rem;
+    }
+
+    .activity-item:last-child { border-bottom: none; }
+
+    .activity-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-top: 5px;
+      flex-shrink: 0;
+    }
+
+    .privacy-banner {
+      background: var(--cream);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--pine);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      font-size: 0.75rem;
+      color: var(--muted);
+      line-height: 1.45;
+      margin-top: 14px;
+    }
+
+    .privacy-banner strong { color: var(--espresso); }
+
+    /* ============================================================
+       MODALS & TOAST
+       ============================================================ */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(44, 30, 24, 0.55);
+      backdrop-filter: blur(2px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    @media (min-width: 600px) {
+      .modal-backdrop { align-items: center; padding: 16px; }
+    }
+
+    .modal-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px 20px 0 0;
+      width: 100%;
+      max-width: 580px;
+      max-height: 92vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: var(--shadow-lg);
+      overflow: hidden;
+    }
+
+    @media (min-width: 600px) {
+      .modal-panel { border-radius: 20px; }
+    }
+
+    .modal-header {
+      padding: 14px 18px;
+      background: var(--cream);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .modal-body {
+      padding: 16px 18px;
+      overflow-y: auto;
+      flex: 1;
+    }
+
+    .modal-footer {
+      padding: 12px 18px;
+      background: var(--cream);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 7px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 10px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: var(--maple);
+      transition: width 0.25s ease;
+    }
+
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-16px);
+      z-index: 60;
+      background: var(--espresso);
+      color: var(--cream);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      box-shadow: var(--shadow-lg);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      max-width: calc(100vw - 32px);
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Reflection layout */
+    .ref-item {
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+    }
+
+    .ref-item.selected {
+      background: var(--maple-soft);
+      border-color: var(--maple);
+      border-left-width: 4px;
+    }
+
+    .answer-box {
+      background: var(--cream);
+      border-left: 4px solid var(--border);
+      border-radius: 0 10px 10px 0;
+      padding: 10px 12px;
+      font-size: 0.84rem;
+      white-space: pre-wrap;
+    }
+
+    .student-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s;
+    }
+
+    .student-card:hover { border-color: var(--maple); }
+
+    /* Delete classes checkbox list */
+    .del-cls-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--cream);
+      cursor: pointer;
+    }
+
+    .del-cls-row:hover { border-color: var(--danger); }
+    .del-cls-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      flex-shrink: 0;
+      accent-color: var(--danger);
+    }
+.gb-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface);
+    }
+    .gb-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.78rem;
+      white-space: nowrap;
+    }
+    .gb-table th, .gb-table td {
+      padding: 8px 10px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    .gb-table th {
+      background: var(--cream);
+      font-weight: 800;
+      color: var(--muted);
+      position: sticky;
+      top: 0;
+    }
+    .gb-table tr:hover td { background: var(--maple-soft); cursor: pointer; }
+    .gb-table .col-num { text-align: center; }
+    .gb-table .col-overall { font-weight: 800; color: var(--maple); }
+
+  </style>
+</head>
+<body>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- ============================================================
+       TOP APP HEADER
+       ============================================================ -->
+  <header class="app-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor">
+            <path d="M12 1.5l1.6 4.1 2.7-.8-.9 3.6 3.9-.6-1.2 2.4 2.4 1.3-3.4 2.2.7 2.3-4.6-.4-.4 5.9h-1.6l-.4-5.9-4.6.4.7-2.3-3.4-2.2 2.4-1.3-1.2-2.4 3.9.6-.9-3.6 2.7.8L12 1.5z"/>
+          </svg>
+        </div>
+        <div class="brand-meta">
+          <select id="classSwitcher" class="class-switcher" aria-label="Switch active class" onchange="switchActiveClass(this.value)"></select>
+          <p id="headerSubtitle" class="header-subtitle">Semester 1 · Teacher Name</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn btn-ochre btn-sm" onclick="openImportClassModal()">Import</button>
+        <button type="button" class="btn btn-maple btn-sm" onclick="openNewClassWizard()">+ New Class</button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============================================================
+       MAIN CONTENT AREA
+       ============================================================ -->
+  <main class="main-container">
+
+    <!-- ==================== TAB 1: HOME ==================== -->
+    <section id="tab-dashboard" class="tab-panel">
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Students</div>
+          <div id="statStudents" class="kpi-value">0</div>
+          <div class="kpi-sub">Active roster</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Marked</div>
+          <div id="statMarked" class="kpi-value">0</div>
+          <div class="kpi-sub">Performances</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Missing Refl.</div>
+          <div id="statMissingRefl" class="kpi-value" style="color: var(--amber);">0</div>
+          <div class="kpi-sub">Awaiting reflection</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Unmarked</div>
+          <div id="statUnmarkedRefl" class="kpi-value" style="color: var(--ochre-text);">0</div>
+          <div class="kpi-sub">To grade</div>
+        </div>
+      </div>
+
+      <div class="card stack">
+        <div class="flex-between">
+          <h2 class="card-title" style="margin:0;">Teacher Control Panel</h2>
+          <span class="badge badge-pine">Stored locally</span>
+        </div>
+
+        <button type="button" class="btn btn-maple btn-block" onclick="openNewClassWizard()">
+          Start a New Class from Scratch (5-Step Wizard)
+        </button>
+
+        <div class="grid-2">
+          <button type="button" class="btn btn-pine" onclick="exportD2LCSV()">Export Gradebook CSV</button>
+          <button type="button" class="btn btn-outline" onclick="exportActiveClassJSON()">Export Class JSON Backup</button>
+          <button type="button" class="btn btn-ochre" onclick="openImportClassModal()">Import Existing Class</button>
+          <button type="button" class="btn btn-outline" onclick="switchTab('quickmark')">Quick Mark Performance</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="flex-between" style="margin-bottom:8px;">
+          <h2 class="card-title" style="margin:0;">Recent Activity</h2>
+          <button type="button" class="btn btn-outline btn-sm" onclick="clearActivityLog()">Clear</button>
+        </div>
+        <div id="activityFeed"></div>
+      </div>
+
+      <div class="privacy-banner">
+        <strong>Privacy Notice (MFIPPA / DSBN Policy B-09):</strong> All class rosters, marks, and reflections are stored locally in this browser (or inside your own board Google Workspace if deployed via Apps Script). Zero student data is sent to any external server or third party. Use only on a board-approved, password-protected device, and delete class data using <em>Delete All Local Data</em> in Builder/Settings when no longer required.
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: QUICK MARK ==================== -->
+    <section id="tab-quickmark" class="tab-panel hidden">
+      <div class="card stack">
+        <div class="flex-between">
+          <h2 class="card-title" style="margin:0;">Quick Mark Performance</h2>
+          <span id="liveScoreDisplay" class="badge badge-maple" style="font-size:0.88rem; padding:5px 12px;">75% · L3</span>
+        </div>
+
+        <div class="grid-2">
+          <div>
+            <label class="field-label" for="qmStudent">Student</label>
+            <select id="qmStudent"></select>
+          </div>
+          <div>
+            <label class="field-label" for="qmRubric">Rubric Scheme</label>
+            <select id="qmRubric" onchange="onQmRubricChange()"></select>
+          </div>
+          <div>
+            <label class="field-label" for="qmSongNum">Song / Task #</label>
+            <input id="qmSongNum" type="number" min="1" value="1" />
+          </div>
+          <div>
+            <label class="field-label" for="qmSongTitle">Title / Piece</label>
+            <input id="qmSongTitle" type="text" placeholder="e.g., Performance 1" />
+          </div>
+        </div>
+
+        <div>
+          <label class="field-label" for="qmAudioLink">Recording / Feedback Link (OneDrive or Drive, optional)</label>
+          <input id="qmAudioLink" type="url" placeholder="https://..." />
+        </div>
+
+        <div id="qmRubricGrids" class="stack"></div>
+
+        <div>
+          <label class="field-label">Learning Skills (E / G / S / N)</label>
+          <div id="qmLearningSkills" class="grid-2"></div>
+        </div>
+
+        <div>
+          <label class="field-label" for="qmComment">Individual Teacher Comment</label>
+          <textarea id="qmComment" rows="2" placeholder="Optional note for student feedback..."></textarea>
+        </div>
+
+        <button type="button" class="btn btn-maple btn-block" onclick="saveQuickMark()">Save Performance Mark</button>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: REFLECTIONS ==================== -->
+    <section id="tab-reflect" class="tab-panel hidden">
+      <div class="card stack">
+        <div class="flex-between">
+          <h2 class="card-title" style="margin:0;">Mark Student Reflections</h2>
+          <span id="rmCountBadge" class="badge badge-ochre">0 unmarked</span>
+        </div>
+
+        <div class="flex-row">
+          <select id="rmFilterStatus" style="width:auto; flex:1;" onchange="renderReflectionList()">
+            <option value="all">All submissions</option>
+            <option value="todo">Unmarked only</option>
+          </select>
+          <button type="button" class="btn btn-ochre btn-sm" onclick="syncReflectionMaxMarks()">Sync Marks from Builder</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="addSampleReflection()">+ Add Blank Entry</button>
+        </div>
+
+        <div id="rmList" class="stack"></div>
+      </div>
+
+      <div id="rmWorkspace" class="card stack hidden">
+        <div class="flex-between">
+          <div>
+            <h3 id="rmStudentName" style="margin:0; font-size:1rem;">Student</h3>
+            <p id="rmMeta" style="margin:2px 0 0; font-size:0.75rem; color:var(--muted);"></p>
+          </div>
+          <span id="rmLateBadge" class="badge badge-amber hidden"></span>
+        </div>
+
+        <div id="rmAnswersContainer" class="stack"></div>
+
+        <div class="card-white stack">
+          <div class="flex-between">
+            <label class="field-label" style="margin:0;" for="rmTotalInput">Total Reflection Mark</label>
+            <span id="rmSumHint" style="font-size:0.75rem; color:var(--muted);"></span>
+          </div>
+          <div class="flex-row">
+            <input id="rmTotalInput" type="number" step="0.5" min="0" style="width:90px; font-weight:800; text-align:center;" oninput="updateRmPenaltyPreview()" />
+            <span id="rmOutOf" style="font-size:0.85rem; font-weight:700; color:var(--muted);">/ 4</span>
+          </div>
+          <p id="rmPenaltyPreview" style="margin:0; font-size:0.75rem; color:var(--muted);"></p>
+        </div>
+
+        <div>
+          <label class="field-label" for="rmOverallComment">Overall Reflection Comment</label>
+          <textarea id="rmOverallComment" rows="2" placeholder="Optional summary feedback..."></textarea>
+        </div>
+
+        <div class="grid-2">
+          <button type="button" class="btn btn-outline" onclick="saveReflectionMark(false)">Save Mark</button>
+          <button type="button" class="btn btn-pine" onclick="saveReflectionMark(true)">Save &amp; Next Unmarked</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: GRADEBOOK ==================== -->
+    <section id="tab-gradebook" class="tab-panel hidden">
+      <div class="card stack">
+        <div class="flex-between">
+          <h2 class="card-title" style="margin:0;">Class Gradebook</h2>
+          <button type="button" class="btn btn-pine btn-sm" onclick="exportD2LCSV()">Export CSV</button>
+        </div>
+
+        <input id="gbSearch" type="search" placeholder="Search students by name or grade..." oninput="renderGradebook()" />
+
+        <div id="gradebookList" class="grid-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: BUILDER / SETTINGS ==================== -->
+    <section id="tab-builder" class="tab-panel hidden">
+      <div class="subtab-bar">
+        <button type="button" id="subtab-rubrics" class="subtab-btn active" onclick="switchBuilderSub('rubrics')">Rubrics</button>
+        <button type="button" id="subtab-questions" class="subtab-btn" onclick="switchBuilderSub('questions')">Questions &amp; Chips</button>
+        <button type="button" id="subtab-settings" class="subtab-btn" onclick="switchBuilderSub('settings')">Settings &amp; Roster</button>
+      </div>
+
+      <!-- SUBPANEL: RUBRICS -->
+      <div id="subpanel-rubrics" class="card stack">
+        <div class="flex-between">
+          <h2 class="card-title" style="margin:0;">Rubric Schemes</h2>
+          <button type="button" class="btn btn-maple btn-sm" onclick="createNewRubric()">+ New Rubric</button>
+        </div>
+        <div id="rubricSchemeChips" class="flex-row"></div>
+        <div>
+          <label class="field-label" for="rbLabel">Scheme Label</label>
+          <input id="rbLabel" type="text" />
+        </div>
+        <div id="rbCategoriesEditor" class="stack"></div>
+        <div class="flex-row">
+          <button type="button" class="btn btn-pine" style="flex:1;" onclick="saveActiveRubric()">Save Rubric</button>
+          <button type="button" class="btn btn-danger-outline" onclick="deleteActiveRubric()">Delete</button>
+        </div>
+      </div>
+
+      <!-- SUBPANEL: QUESTIONS & CHIPS -->
+      <div id="subpanel-questions" class="hidden stack">
+        <div class="card stack">
+          <div class="flex-between">
+            <div class="flex-row">
+              <label class="field-label" style="margin:0;" for="qbGrade">Grade:</label>
+              <select id="qbGrade" style="width:auto;" onchange="renderQuestionsBuilder()">
+                <option value="9">Grade 9</option>
+                <option value="10" selected>Grade 10</option>
+                <option value="11">Grade 11</option>
+                <option value="12">Grade 12</option>
+              </select>
+              <span id="qbTotalPoints" class="badge badge-ochre">Total: 0 marks</span>
+            </div>
+            <button type="button" class="btn btn-maple btn-sm" onclick="addReflectionQuestion()">+ Add Question</button>
+          </div>
+          <div id="qbList" class="stack"></div>
+        </div>
+
+        <div class="card stack">
+          <div class="flex-between">
+            <h2 class="card-title" style="margin:0;">Clickable Feedback Chips</h2>
+            <button type="button" class="btn btn-pine btn-sm" onclick="addFeedbackOption()">+ Add Chip</button>
+          </div>
+          <div id="fbOptionsList" class="stack"></div>
+        </div>
+      </div>
+
+      <!-- SUBPANEL: SETTINGS & ROSTER -->
+      <div id="subpanel-settings" class="hidden stack">
+        <div class="card stack">
+          <h2 class="card-title" style="margin:0;">Course Info</h2>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="setCourseCode">Course Code</label>
+              <input id="setCourseCode" type="text" placeholder="COURSE1" />
+            </div>
+            <div>
+              <label class="field-label" for="setCourseName">Course Name</label>
+              <input id="setCourseName" type="text" placeholder="Performance Class" />
+            </div>
+            <div>
+              <label class="field-label" for="setSemester">Semester</label>
+              <input id="setSemester" type="text" placeholder="Semester 1" />
+            </div>
+            <div>
+              <label class="field-label" for="setTeacher">Teacher Name</label>
+              <input id="setTeacher" type="text" placeholder="Teacher Name" />
+            </div>
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="setLateRate">Late Penalty (% per school day)</label>
+              <input id="setLateRate" type="number" min="0" value="5" />
+            </div>
+            <div>
+              <label class="field-label" for="setLateMax">Max Late Penalty Cap (%)</label>
+              <input id="setLateMax" type="number" min="0" max="100" value="15" />
+            </div>
+          </div>
+          <button type="button" class="btn btn-pine btn-block" onclick="saveAllSettings()">Save Course Settings</button>
+        </div>
+
+        <div class="card stack">
+          <div class="flex-between">
+            <div>
+              <h2 class="card-title" style="margin:0;">Import Student Roster (CSV or Paste)</h2>
+              <p style="margin:2px 0 0; font-size:0.74rem; color:var(--muted);">Supports Last, First, Grade, Email or First, Last, Grade, Email.</p>
+            </div>
+            <label class="btn btn-maple btn-sm" style="cursor:pointer;">
+              Upload CSV
+              <input id="setCsvFileInput" type="file" accept=".csv,.txt" class="hidden" onchange="handleRosterCsvFile(this, 'set')" />
+            </label>
+          </div>
+          <div class="flex-row">
+            <label class="field-label" style="margin:0;" for="setNameOrder">Name order:</label>
+            <select id="setNameOrder" style="width:auto;">
+              <option value="auto">Auto-detect</option>
+              <option value="lastFirst">Last, First</option>
+              <option value="firstLast">First, Last</option>
+            </select>
+            <span id="setCsvStatus" class="badge badge-pine hidden"></span>
+          </div>
+          <textarea id="setCsvInput" rows="3" placeholder="Last, First, 10, student@board.ca"></textarea>
+          <button type="button" class="btn btn-amber btn-block" onclick="importFromSettingsCsv()">Add Students to Active Roster</button>
+        </div>
+
+        <div class="card stack">
+          <h2 class="card-title" style="margin:0;">Backup &amp; End-of-Semester Data Management</h2>
+          <div class="grid-2">
+            <button type="button" class="btn btn-outline" onclick="exportActiveClassJSON()">Export Class JSON Backup</button>
+            <button type="button" class="btn btn-ochre" onclick="openImportClassModal()">Import Existing Class</button>
+          </div>
+          <div class="grid-2">
+            <button type="button" class="btn btn-pine" onclick="exportAssessmentsCSV()">Export Assessments CSV</button>
+            <button type="button" class="btn btn-pine" onclick="exportReflectionsCSV()">Export Reflections CSV</button>
+          </div>
+          <div class="grid-2" style="padding-top:4px; border-top:1px solid var(--border);">
+            <button type="button" class="btn btn-danger-outline" onclick="openDeleteClassesModal()">
+              Delete Class(es)
+            </button>
+            <button type="button" class="btn btn-danger" onclick="wipeAllData()">
+              Delete All Local Data
+            </button>
+          </div>
+        </div>
+
+        <div class="privacy-banner">
+          <strong>Privacy Notice (MFIPPA / DSBN Policy B-09):</strong> All class rosters, marks, and reflections are stored locally in this browser (or inside your own board Google Workspace if deployed via Apps Script). Zero student data is sent to any external server or third party. Use only on a board-approved, password-protected device, and delete class data when no longer required.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ============================================================
+       5-STEP "NEW CLASS FROM SCRATCH" WIZARD MODAL
+       ============================================================ -->
+  <div id="wizardModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="wizTitle">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="flex-between">
+          <div>
+            <h2 id="wizTitle" style="margin:0; font-size:1rem; color:var(--maple);">New Class from Scratch</h2>
+            <p id="wizStepLabel" style="margin:2px 0 0; font-size:0.75rem; color:var(--muted);">Step 1 of 5: Course Info</p>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" onclick="closeNewClassWizard()">Close</button>
+        </div>
+        <div class="progress-track">
+          <div id="wizProgressBar" class="progress-fill" style="width:20%;"></div>
+        </div>
+      </div>
+
+      <div class="modal-body">
+        <!-- STEP 1: COURSE INFO -->
+        <div id="wiz-step-1" class="wiz-step stack">
+          <div>
+            <label class="field-label" for="wizCourseCode">Course Code</label>
+            <input id="wizCourseCode" type="text" placeholder="e.g., COURSE1" />
+          </div>
+          <div>
+            <label class="field-label" for="wizCourseName">Course Name</label>
+            <input id="wizCourseName" type="text" placeholder="e.g., Music / Drama Performance" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="wizSemester">Semester</label>
+              <input id="wizSemester" type="text" value="Semester 1" />
+            </div>
+            <div>
+              <label class="field-label" for="wizTeacher">Teacher Name</label>
+              <input id="wizTeacher" type="text" placeholder="Teacher Name" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 2: ADD STUDENTS -->
+        <div id="wiz-step-2" class="wiz-step hidden stack">
+          <div class="flex-between">
+            <span style="font-size:0.8rem; color:var(--muted);">Upload a CSV file or paste student rows below.</span>
+            <label class="btn btn-maple btn-sm" style="cursor:pointer;">
+              Upload CSV
+              <input id="wizCsvFileInput" type="file" accept=".csv,.txt" class="hidden" onchange="handleRosterCsvFile(this, 'wiz')" />
+            </label>
+          </div>
+          <div class="flex-row">
+            <label class="field-label" style="margin:0;" for="wizNameOrder">Name order:</label>
+            <select id="wizNameOrder" style="width:auto;" onchange="updateWizStudentCount()">
+              <option value="auto">Auto-detect</option>
+              <option value="lastFirst">Last, First</option>
+              <option value="firstLast">First, Last</option>
+            </select>
+            <span id="wizStudentCount" class="badge badge-pine" style="margin-left:auto;">0 students</span>
+          </div>
+          <textarea id="wizStudentsInput" rows="5" oninput="updateWizStudentCount()" placeholder="Student A, First, 10, student.a@board.ca&#10;Student B, First, 10, student.b@board.ca"></textarea>
+        </div>
+
+        <!-- STEP 3: RUBRIC / CATEGORIES -->
+        <div id="wiz-step-3" class="wiz-step hidden stack">
+          <p style="margin:0; font-size:0.82rem; color:var(--muted);">Name your primary rubric and its three weighted assessment categories (you can edit every criterion later in the Builder tab).</p>
+          <div>
+            <label class="field-label" for="wizRubricName">Rubric Name</label>
+            <input id="wizRubricName" type="text" value="Performance Rubric" />
+          </div>
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="wizCat1">Category 1</label>
+              <input id="wizCat1" type="text" value="Process & Rehearsal" />
+            </div>
+            <div>
+              <label class="field-label" for="wizCat1W">Weight</label>
+              <input id="wizCat1W" type="number" min="1" value="1" />
+            </div>
+            <div>
+              <label class="field-label" for="wizCat2">Category 2</label>
+              <input id="wizCat2" type="text" value="Technical Skills" />
+            </div>
+            <div>
+              <label class="field-label" for="wizCat2W">Weight</label>
+              <input id="wizCat2W" type="number" min="1" value="2" />
+            </div>
+            <div>
+              <label class="field-label" for="wizCat3">Category 3</label>
+              <input id="wizCat3" type="text" value="Performance & Presentation" />
+            </div>
+            <div>
+              <label class="field-label" for="wizCat3W">Weight</label>
+              <input id="wizCat3W" type="number" min="1" value="2" />
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 4: FEEDBACK CHIPS -->
+        <div id="wiz-step-4" class="wiz-step hidden stack">
+          <div class="flex-between">
+            <span style="font-size:0.82rem; color:var(--muted);">Quick Strength &amp; Improvement chips shown during reflection marking.</span>
+            <button type="button" class="btn btn-pine btn-sm" onclick="addWizChip()">+ Add Chip</button>
+          </div>
+          <div id="wizChipsList" class="stack"></div>
+        </div>
+
+        <!-- STEP 5: REFLECTION QUESTIONS -->
+        <div id="wiz-step-5" class="wiz-step hidden stack">
+          <div class="flex-between">
+            <span style="font-size:0.82rem; color:var(--muted);">Add reflection questions and point values.</span>
+            <span id="wizTotalMarks" class="badge badge-ochre">Total: 0 marks</span>
+          </div>
+          <div id="wizQuestionsList" class="stack"></div>
+          <button type="button" class="btn btn-outline btn-block" onclick="addWizQuestion()" style="border-style:dashed; color:var(--maple); border-color:var(--maple);">
+            + Add Question
+          </button>
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" id="wizBackBtn" class="btn btn-outline" onclick="wizardNav(-1)">Back</button>
+        <button type="button" id="wizNextBtn" class="btn btn-maple" style="flex:1;" onclick="wizardNav(1)">Next Step →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       IMPORT EXISTING CLASS MODAL (JSON OR CSV)
+       ============================================================ -->
+  <div id="importClassModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="impTitle">
+    <div class="modal-panel">
+      <div class="modal-header flex-between">
+        <div>
+          <h2 id="impTitle" style="margin:0; font-size:1rem;">Import Existing Class</h2>
+          <p style="margin:2px 0 0; font-size:0.75rem; color:var(--muted);">Restore a JSON backup or import a CSV roster</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeImportClassModal()">Close</button>
+      </div>
+
+      <div class="modal-body stack">
+        <div class="subtab-bar" style="grid-template-columns:1fr 1fr; margin-bottom:4px;">
+          <button type="button" id="impTab-json" class="subtab-btn active" onclick="switchImportTab('json')">JSON Backup</button>
+          <button type="button" id="impTab-csv" class="subtab-btn" onclick="switchImportTab('csv')">CSV / Paste Roster</button>
+        </div>
+
+        <div id="impPanel-json" class="stack">
+          <div class="flex-between">
+            <span style="font-size:0.78rem; color:var(--muted);">Upload a saved <b>.json</b> backup file.</span>
+            <label class="btn btn-maple btn-sm" style="cursor:pointer;">
+              Upload JSON
+              <input id="impJsonFile" type="file" accept=".json,application/json" class="hidden" onchange="handleImportJsonFile(this)" />
+            </label>
+          </div>
+          <textarea id="impJsonText" rows="5" placeholder='{"settings": {"courseCode": "COURSE1"}, "students": [...]}'></textarea>
+          <button type="button" class="btn btn-pine btn-block" onclick="importClassFromJson()">Import JSON Backup</button>
+        </div>
+
+        <div id="impPanel-csv" class="hidden stack">
+          <div class="grid-2">
+            <div>
+              <label class="field-label" for="impCsvCode">Course Code</label>
+              <input id="impCsvCode" type="text" placeholder="COURSE2" />
+            </div>
+            <div>
+              <label class="field-label" for="impCsvName">Class Name</label>
+              <input id="impCsvName" type="text" placeholder="Imported Class" />
+            </div>
+          </div>
+          <div class="flex-between">
+            <label class="field-label" style="margin:0;">Student Roster CSV</label>
+            <label class="btn btn-outline btn-sm" style="cursor:pointer;">
+              Upload CSV
+              <input type="file" accept=".csv,.txt" class="hidden" onchange="handleRosterCsvFile(this, 'imp')" />
+            </label>
+          </div>
+          <textarea id="impCsvRoster" rows="4" placeholder="Last, First, Grade, Email"></textarea>
+          <button type="button" class="btn btn-maple btn-block" onclick="importClassFromSheetsCsv()">Create &amp; Switch to Imported Class</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       DELETE CLASS(ES) SELECTION MODAL
+       ============================================================ -->
+  <div id="deleteClassesModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="delClsTitle">
+    <div class="modal-panel">
+      <div class="modal-header flex-between">
+        <div>
+          <h2 id="delClsTitle" style="margin:0; font-size:1rem; color:var(--danger);">Delete Class(es)</h2>
+          <p style="margin:2px 0 0; font-size:0.75rem; color:var(--muted);">Select classes to remove, then confirm twice</p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeDeleteClassesModal()">Close</button>
+      </div>
+      <div class="modal-body stack">
+        <p style="margin:0; font-size:0.82rem; color:var(--muted);">
+          Check the box next to each class you want to permanently remove from this browser.
+        </p>
+        <div id="deleteClassesList" class="stack"></div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="closeDeleteClassesModal()">Cancel</button>
+        <button type="button" class="btn btn-danger" style="flex:1;" onclick="confirmDeleteSelectedClasses()">Continue to Delete →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       STUDENT DETAIL MODAL (FROM GRADEBOOK)
+       ============================================================ -->
+  <div id="studentModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modalStudentName">
+    <div class="modal-panel">
+      <div class="modal-header flex-between">
+        <div>
+          <h2 id="modalStudentName" style="margin:0; font-size:1rem;">Student</h2>
+          <p id="modalStudentMeta" style="margin:2px 0 0; font-size:0.75rem; color:var(--muted);"></p>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="closeStudentModal()">Close</button>
+      </div>
+      <div id="modalBody" class="modal-body stack"></div>
+    </div>
+  </div>
+
+  <!-- ============================================================
+       FIXED 5-TAB BOTTOM NAVIGATION
+       ============================================================ -->
+  <nav class="bottom-nav" aria-label="Main navigation">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-tab="dashboard" onclick="switchTab('dashboard')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10.5L12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5z"/></svg>
+        <span>Home</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="quickmark" onclick="switchTab('quickmark')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        <span>Mark</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="reflect" onclick="switchTab('reflect')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+        <span>Reflect</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="gradebook" onclick="switchTab('gradebook')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="9" y1="10" x2="9" y2="20"/></svg>
+        <span>Grades</span>
+      </button>
+      <button type="button" class="nav-btn" data-tab="builder" onclick="switchTab('builder')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.09a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.09a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span>Builder</span>
+      </button>
+    </div>
+  </nav>
+
+  <script>
+    // ============================================================
+    // CONSTANTS & CLEAN GENERIC TEMPLATE STATE
+    // ============================================================
+    const STORAGE_KEY = 'pfs_clean_template_v1';
+    const MULTI_KEY = 'pfs_clean_classes_v1';
+
+    const LEVELS = [
+      { name: '4+', pct: 95 },
+      { name: '4', pct: 85 },
+      { name: '3', pct: 75 },
+      { name: '2', pct: 65 },
+      { name: '1', pct: 55 },
+      { name: 'R', pct: 40 }
+    ];
+
+    const LEARNING_SKILLS = ['Initiative', 'Collaboration', 'Independent work', 'Responsibility'];
+    const LS_SCALE = ['E', 'G', 'S', 'N'];
+
+    function createDefaultTemplate() {
+      return {
+        settings: {
+          courseCode: 'COURSE1',
+          courseName: 'Performance Class',
+          semester: 'Semester 1',
+          teacherName: 'Teacher Name',
+          lateRate: 5,
+          lateMax: 15
+        },
+        rubrics: [
+          {
+            id: 'R_DEFAULT',
+            label: 'Standard Performance Rubric',
+            categories: [
+              { name: 'Process & Rehearsal', weight: 1, criteria: ['Productive use of rehearsal time', 'Effective collaboration / focus', 'Prepared and organized'] },
+              { name: 'Technical Skills', weight: 2, criteria: ['Accuracy of rhythms / lines / notes', 'Expression, tone & dynamics'] },
+              { name: 'Performance & Presentation', weight: 2, criteria: ['Confident stage presence', 'Started & finished together'] }
+            ]
+          }
+        ],
+        fbOptions: [
+          { t: 'More detail needed', type: 'Improve' },
+          { t: 'Explain your thoughts fully', type: 'Improve' },
+          { t: 'Answer is off-topic', type: 'Improve' },
+          { t: 'Reword for clarity', type: 'Improve' },
+          { t: 'Use musical terms (elements of music)', type: 'Improve' },
+          { t: 'Give a specific example', type: 'Improve' },
+          { t: 'Answer in complete sentences', type: 'Improve' },
+          { t: 'Great specific detail', type: 'Strength' },
+          { t: 'Thoughtful and insightful', type: 'Strength' },
+          { t: 'Clear use of musical vocabulary', type: 'Strength' },
+          { t: 'What went right?  Discuss both the good and bad.', type: 'Improve' }
+        ],
+        questions: {
+          '9': [{ num: '1', q: 'What went well during your performance?', marks: 2 }],
+          '10': [
+            { num: '1', q: 'What went well during your performance?', marks: 2 },
+            { num: '2', q: 'What is one specific goal for your next task?', marks: 2 }
+          ],
+          '11': [{ num: '1', q: 'Explain one key technical choice you made.', marks: 2 }],
+          '12': [{ num: '1', q: 'Set two specific goals for your next performance.', marks: 4 }]
+        },
+        students: [
+          { id: 'st_a', first: 'A', last: 'Student', grade: '10', cls: 'COURSE1', email: 'student.a@board.ca' },
+          { id: 'st_b', first: 'B', last: 'Student', grade: '10', cls: 'COURSE1', email: 'student.b@board.ca' }
+        ],
+        assessments: [],
+        reflections: [
+          {
+            id: 'ref_sample',
+            studentId: 'st_a',
+            songNum: '1',
+            title: 'Performance 1',
+            submitted: 'Sample Entry',
+            daysLate: 0,
+            outOf: 4,
+            mark: '',
+            comment: '',
+            answers: [
+              { q: '1. What went well during your performance?', a: 'Type or paste submitted student reflection text here.', max: 2, mark: '', tags: [], note: '' },
+              { q: '2. What is one specific goal for your next task?', a: 'Replace this sample entry once you import your class.', max: 2, mark: '', tags: [], note: '' }
+            ]
+          }
+        ],
+        activity: [
+          { color: '#3B6B4C', text: 'Clean template loaded. Zero personal data is stored externally.', time: 'Ready' }
+        ]
+      };
+    }
+
+    // Defensive DOM helper
+    const $ = (id) => document.getElementById(id);
+
+    let state = loadState();
+    let classesStore = loadClassesStore();
+    let activeRubricId = state.rubrics[0]?.id || 'R_DEFAULT';
+    let qmLevels = [];
+    let qmSkills = { Initiative: 'G', Collaboration: 'G', 'Independent work': 'G', Responsibility: 'G' };
+    let currentRefId = null;
+    let wizStep = 1;
+    let wizChips = [];
+    let wizQuestions = [];
+    let toastTimer = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && typeof p === 'object') {
+            const def = createDefaultTemplate();
+            return {
+              settings: Object.assign({}, def.settings, p.settings || {}),
+              rubrics: Array.isArray(p.rubrics) && p.rubrics.length ? p.rubrics : def.rubrics,
+              fbOptions: Array.isArray(p.fbOptions) && p.fbOptions.length ? p.fbOptions : def.fbOptions,
+              questions: p.questions && typeof p.questions === 'object' ? p.questions : def.questions,
+              students: Array.isArray(p.students) ? p.students : def.students,
+              assessments: Array.isArray(p.assessments) ? p.assessments : [],
+              reflections: Array.isArray(p.reflections) ? p.reflections : [],
+              activity: Array.isArray(p.activity) ? p.activity : []
+            };
+          }
+        }
+      } catch (e) {}
+      return createDefaultTemplate();
+    }
+
+    function loadClassesStore() {
+      try {
+        const raw = localStorage.getItem(MULTI_KEY);
+        if (raw) {
+          const p = JSON.parse(raw);
+          if (p && p.classes && Object.keys(p.classes).length) return p;
+        }
+      } catch (e) {}
+      const id = state.settings.courseCode || 'COURSE1';
+      return { activeId: id, classes: { [id]: JSON.parse(JSON.stringify(state)) } };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        if (classesStore && classesStore.activeId) {
+          classesStore.classes[classesStore.activeId] = JSON.parse(JSON.stringify(state));
+          localStorage.setItem(MULTI_KEY, JSON.stringify(classesStore));
+        }
+      } catch (e) {}
+    }
+
+    function escapeHtml(str) {
+      return String(str == null ? '' : str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function levelFor(pct) {
+      if (pct >= 80) return '4';
+      if (pct >= 70) return '3';
+      if (pct >= 60) return '2';
+      if (pct >= 50) return '1';
+      return 'R';
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function addActivity(text, color = '#9B2335') {
+      state.activity.unshift({ color, text, time: 'Just now' });
+      state.activity = state.activity.slice(0, 12);
+      saveState();
+      renderDashboard();
+    }
+
+    function clearActivityLog() {
+      state.activity = [];
+      saveState();
+      renderDashboard();
+      showToast('Activity log cleared');
+    }
+
+    // ============================================================
+    // DATA DELETION (2-STEP CONFIRMATIONS)
+    // ============================================================
+    function wipeAllData() {
+      const step1 = confirm(
+        'STEP 1 of 2: Permanently delete ALL classes, student names, grades, emails, and marks stored on this device?\n\nMake sure you have exported a backup or final marks first.'
+      );
+      if (!step1) return;
+
+      const typed = prompt(
+        'STEP 2 of 2: This cannot be undone.\n\nType DELETE in all caps to confirm:'
+      );
+      if (typed !== 'DELETE') {
+        showToast('Deletion cancelled.');
+        return;
+      }
+
+      localStorage.clear();
+      location.reload();
+    }
+
+    function openDeleteClassesModal() {
+      const modal = $('deleteClassesModal');
+      const listEl = $('deleteClassesList');
+      if (!modal || !listEl) return;
+
+      const ids = Object.keys(classesStore.classes || {});
+      if (!ids.length) {
+        showToast('No classes found to delete.');
+        return;
+      }
+
+      listEl.innerHTML = ids.map(id => {
+        const cls = classesStore.classes[id];
+        const code = cls?.settings?.courseCode || id;
+        const name = cls?.settings?.courseName || 'Performance Class';
+        const count = Array.isArray(cls?.students) ? cls.students.length : 0;
+        const activeTag = id === classesStore.activeId ? ' (active)' : '';
+        return `
+          <label class="del-cls-row">
+            <input type="checkbox" class="del-cls-cb" value="${escapeHtml(id)}">
+            <div style="min-width:0; flex:1;">
+              <div style="font-weight:700; font-size:0.88rem;">${escapeHtml(code)}${activeTag}</div>
+              <div style="font-size:0.74rem; color:var(--muted);">
+                ${escapeHtml(name)} · ${count} student${count === 1 ? '' : 's'} · ID: ${escapeHtml(id)}
+              </div>
+            </div>
+          </label>
+        `;
+      }).join('');
+
+      modal.classList.add('open');
+    }
+
+    function closeDeleteClassesModal() {
+      const modal = $('deleteClassesModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function confirmDeleteSelectedClasses() {
+      const checked = Array.from(document.querySelectorAll('.del-cls-cb:checked')).map(cb => cb.value);
+      if (!checked.length) {
+        showToast('Select at least one class to delete.');
+        return;
+      }
+
+      const labels = checked.map(id => {
+        const cls = classesStore.classes[id];
+        return `${cls?.settings?.courseCode || id} (${id})`;
+      }).join('\n• ');
+
+      // Confirmation 1 of 2
+      const step1 = confirm(
+        `STEP 1 of 2: You are about to permanently delete ${checked.length} class${checked.length === 1 ? '' : 'es'}:\n\n• ${labels}\n\nContinue?`
+      );
+      if (!step1) return;
+
+      // Confirmation 2 of 2
+      const typed = prompt(
+        `STEP 2 of 2: This cannot be undone.\n\nType DELETE in all caps to permanently remove the selected class${checked.length === 1 ? '' : 'es'}:`
+      );
+      if (typed !== 'DELETE') {
+        showToast('Deletion cancelled.');
+        return;
+      }
+
+      checked.forEach(id => delete classesStore.classes[id]);
+
+      const remainingIds = Object.keys(classesStore.classes);
+      if (!remainingIds.length) {
+        const def = createDefaultTemplate();
+        const defId = def.settings.courseCode || 'COURSE1';
+        classesStore.classes[defId] = def;
+        classesStore.activeId = defId;
+        state = JSON.parse(JSON.stringify(def));
+      } else if (checked.includes(classesStore.activeId)) {
+        classesStore.activeId = remainingIds[0];
+        state = JSON.parse(JSON.stringify(classesStore.classes[classesStore.activeId]));
+      }
+
+      activeRubricId = state.rubrics?.[0]?.id || 'R_DEFAULT';
+      currentRefId = null;
+      qmLevels = [];
+      saveState();
+      closeDeleteClassesModal();
+      renderAll();
+      showToast(`Deleted ${checked.length} class${checked.length === 1 ? '' : 'es'}.`);
+    }
+
+    // ============================================================
+    // NAVIGATION & CLASS SWITCHER
+    // ============================================================
+    function renderClassSwitcher() {
+      const sel = $('classSwitcher');
+      if (!sel || !classesStore || !classesStore.classes) return;
+      const ids = Object.keys(classesStore.classes);
+      sel.innerHTML = ids.map(id => {
+        const cls = classesStore.classes[id];
+        const code = cls?.settings?.courseCode || id;
+        const name = cls?.settings?.courseName || 'Class';
+        return `<option value="${escapeHtml(id)}" ${id === classesStore.activeId ? 'selected' : ''}>${escapeHtml(code)} · ${escapeHtml(name)}</option>`;
+      }).join('');
+    }
+
+    function switchActiveClass(id) {
+      if (!classesStore.classes[id]) return;
+      classesStore.classes[classesStore.activeId] = JSON.parse(JSON.stringify(state));
+      classesStore.activeId = id;
+      state = JSON.parse(JSON.stringify(classesStore.classes[id]));
+      activeRubricId = state.rubrics[0]?.id || 'R_DEFAULT';
+      currentRefId = null;
+      qmLevels = [];
+      saveState();
+      renderAll();
+      showToast(`Switched to ${state.settings.courseCode}`);
+    }
+
+    function switchTab(tab) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      const target = $('tab-' + tab);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tab);
+      });
+
+      if (tab === 'dashboard') renderDashboard();
+      if (tab === 'quickmark') { populateQmDropdowns(); renderQmRubric(); renderQmLearningSkills(); }
+      if (tab === 'reflect') renderReflectionList();
+      if (tab === 'gradebook') renderGradebook();
+      if (tab === 'builder') { renderRubricBuilder(); renderQuestionsBuilder(); renderFbOptionsBuilder(); populateSettingsForm(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderAll() {
+      renderDashboard();
+      populateQmDropdowns();
+      renderQmRubric();
+      renderQmLearningSkills();
+      renderReflectionList();
+      renderGradebook();
+      renderRubricBuilder();
+      renderQuestionsBuilder();
+      renderFbOptionsBuilder();
+      populateSettingsForm();
+    }
+
+    // ============================================================
+    // DASHBOARD
+    // ============================================================
+    function renderDashboard() {
+      renderClassSwitcher();
+      const sub = $('headerSubtitle');
+      if (sub) sub.textContent = `${state.settings.semester || 'Semester'} · ${state.settings.teacherName || 'Teacher Name'}`;
+
+      const missing = state.assessments.filter(a =>
+        !state.reflections.some(r => r.studentId === a.studentId && String(r.songNum) === String(a.songNum))
+      ).length;
+      const unmarked = state.reflections.filter(r => r.mark === '' || r.mark == null).length;
+
+      if ($('statStudents')) $('statStudents').textContent = state.students.length;
+      if ($('statMarked')) $('statMarked').textContent = state.assessments.length;
+      if ($('statMissingRefl')) $('statMissingRefl').textContent = missing;
+      if ($('statUnmarkedRefl')) $('statUnmarkedRefl').textContent = unmarked;
+
+      const feed = $('activityFeed');
+      if (!feed) return;
+      if (!state.activity.length) {
+        feed.innerHTML = `<p style="margin:0; font-size:0.8rem; color:var(--muted);">No recent activity yet.</p>`;
+        return;
+      }
+      feed.innerHTML = state.activity.slice(0, 6).map(ev => `
+        <div class="activity-item">
+          <span class="activity-dot" style="background:${escapeHtml(ev.color || '#9B2335')};"></span>
+          <div style="flex:1; min-width:0;">
+            <div>${escapeHtml(ev.text)}</div>
+            <div style="font-size:0.7rem; color:var(--muted);">${escapeHtml(ev.time)}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // ============================================================
+    // QUICK MARK (PERFORMANCES)
+    // ============================================================
+    function populateQmDropdowns() {
+      const sSel = $('qmStudent');
+      if (sSel) {
+        const prev = sSel.value;
+        sSel.innerHTML = state.students.map(s =>
+          `<option value="${escapeHtml(s.id)}">${escapeHtml(s.last)}, ${escapeHtml(s.first)} (Gr. ${escapeHtml(s.grade)})</option>`
+        ).join('') || `<option value="">No students yet</option>`;
+        if (prev && state.students.some(s => s.id === prev)) sSel.value = prev;
+      }
+
+      const rSel = $('qmRubric');
+      if (rSel) {
+        const prev = rSel.value;
+        rSel.innerHTML = state.rubrics.map(r =>
+          `<option value="${escapeHtml(r.id)}">${escapeHtml(r.label)}</option>`
+        ).join('');
+        if (prev && state.rubrics.some(r => r.id === prev)) rSel.value = prev;
+      }
+    }
+
+    function onQmRubricChange() {
+      qmLevels = [];
+      renderQmRubric();
+    }
+
+    function renderQmRubric() {
+      const rSel = $('qmRubric');
+      const grid = $('qmRubricGrids');
+      if (!rSel || !grid) return;
+
+      const scheme = state.rubrics.find(r => r.id === rSel.value) || state.rubrics[0];
+      if (!scheme) return;
+
+      if (qmLevels.length !== scheme.categories.length) {
+        qmLevels = scheme.categories.map(cat => cat.criteria.map(() => '3'));
+      }
+
+      grid.innerHTML = scheme.categories.map((cat, cIdx) => `
+        <div class="card-white stack" style="gap:8px;">
+          <div class="flex-between">
+            <strong style="font-size:0.82rem;">${escapeHtml(cat.name)}</strong>
+            <span class="badge badge-ochre">Weight ${cat.weight}</span>
+          </div>
+          ${cat.criteria.map((cr, rIdx) => `
+            <div style="padding-top:4px;">
+              <div style="font-size:0.78rem; margin-bottom:4px;">${escapeHtml(cr)}</div>
+              <div class="level-grid">
+                ${LEVELS.map(lv => `
+                  <button type="button" class="level-btn ${qmLevels[cIdx][rIdx] === lv.name ? 'active' : ''}" onclick="setQmCell(${cIdx}, ${rIdx}, '${lv.name}')">${lv.name}</button>
+                `).join('')}
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `).join('');
+
+      updateQmLiveScore();
+    }
+
+    function setQmCell(cIdx, rIdx, lvName) {
+      if (!qmLevels[cIdx]) return;
+      qmLevels[cIdx][rIdx] = lvName;
+      renderQmRubric();
+    }
+
+    function updateQmLiveScore() {
+      const rSel = $('qmRubric');
+      const disp = $('liveScoreDisplay');
+      if (!rSel || !disp) return;
+
+      const scheme = state.rubrics.find(r => r.id === rSel.value) || state.rubrics[0];
+      if (!scheme) return;
+
+      let wSum = 0;
+      let wTotal = 0;
+      scheme.categories.forEach((cat, cIdx) => {
+        const vals = (qmLevels[cIdx] || []).map(name => LEVELS.find(l => l.name === name)?.pct ?? 75);
+        const avg = vals.length ? vals.reduce((a, b) => a + b, 0) / vals.length : 75;
+        const w = Number(cat.weight) || 1;
+        wSum += avg * w;
+        wTotal += w;
+      });
+
+      const pct = Math.round(wSum / (wTotal || 1));
+      disp.textContent = `${pct}% · L${levelFor(pct)}`;
+    }
+
+    function renderQmLearningSkills() {
+      const el = $('qmLearningSkills');
+      if (!el) return;
+      el.innerHTML = LEARNING_SKILLS.map(skill => `
+        <div class="card-white flex-between" style="padding:8px 10px;">
+          <span style="font-size:0.78rem; font-weight:700;">${escapeHtml(skill)}</span>
+          <div class="flex-row" style="gap:4px;">
+            ${LS_SCALE.map(val => `
+              <button type="button" class="ls-btn ${qmSkills[skill] === val ? 'active' : ''}" onclick="setQmSkill('${skill}', '${val}')">${val}</button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function setQmSkill(skill, val) {
+      qmSkills[skill] = val;
+      renderQmLearningSkills();
+    }
+
+    function saveQuickMark() {
+      const sId = $('qmStudent')?.value;
+      const st = state.students.find(s => s.id === sId);
+      if (!st) return showToast('Please add or select a student first.');
+
+      const songNum = $('qmSongNum')?.value || '1';
+      const title = ($('qmSongTitle')?.value || '').trim() || `Performance ${songNum}`;
+      const pct = parseInt($('liveScoreDisplay')?.textContent || '75', 10) || 75;
+
+      const record = {
+        id: 'a_' + Date.now(),
+        studentId: sId,
+        songNum,
+        title,
+        pct,
+        level: levelFor(pct),
+        audioLink: ($('qmAudioLink')?.value || '').trim(),
+        comment: ($('qmComment')?.value || '').trim(),
+        skills: Object.assign({}, qmSkills),
+        date: new Date().toLocaleDateString('en-CA')
+      };
+
+      const existingIdx = state.assessments.findIndex(a => a.studentId === sId && String(a.songNum) === String(songNum));
+      if (existingIdx >= 0) state.assessments[existingIdx] = record;
+      else state.assessments.push(record);
+
+      saveState();
+      addActivity(`Marked ${st.last}, ${st.first} — ${title} (${pct}% · L${record.level})`, '#9B2335');
+      if ($('qmSongTitle')) $('qmSongTitle').value = '';
+      if ($('qmAudioLink')) $('qmAudioLink').value = '';
+      if ($('qmComment')) $('qmComment').value = '';
+      showToast(`Saved ${st.first}'s mark (${pct}%)`);
+    }
+
+    // ============================================================
+    // REFLECTION MARKING
+    // ============================================================
+    function syncReflectionMaxMarks() {
+      let updated = 0;
+      state.reflections.forEach(r => {
+        const st = state.students.find(s => s.id === r.studentId);
+        const gradeKey = String(st?.grade || '10');
+        const templateQs = state.questions[gradeKey] || state.questions['10'] || [];
+        if (!templateQs.length || !Array.isArray(r.answers)) return;
+
+        let changed = false;
+        r.answers.forEach((a, idx) => {
+          const tpl = templateQs[idx];
+          if (tpl && (!a.max || Number(a.max) === 0)) {
+            a.max = Number(tpl.marks) || 0;
+            changed = true;
+          }
+        });
+
+        const newOutOf = r.answers.reduce((sum, a) => sum + (Number(a.max) || 0), 0);
+        if (newOutOf > 0 && (r.outOf !== newOutOf || changed)) {
+          r.outOf = newOutOf;
+          updated++;
+        }
+      });
+
+      saveState();
+      renderReflectionList();
+      if (currentRefId) openReflection(currentRefId);
+      showToast(updated ? `Updated marks on ${updated} reflection(s).` : 'All reflections already have point values.');
+    }
+
+    function addSampleReflection() {
+      const st = state.students[0];
+      if (!st) return showToast('Add a student first.');
+      const gradeQs = state.questions[String(st.grade)] || state.questions['10'] || [];
+      const answers = gradeQs.map(q => ({
+        q: `${q.num}. ${q.q || 'Reflection question'}`,
+        a: '',
+        max: Number(q.marks) || 2,
+        mark: '',
+        tags: [],
+        note: ''
+      }));
+      const outOf = answers.reduce((s, a) => s + a.max, 0) || 4;
+      const newRef = {
+        id: 'ref_' + Date.now(),
+        studentId: st.id,
+        songNum: '1',
+        title: 'Performance 1',
+        submitted: new Date().toLocaleDateString('en-CA'),
+        daysLate: 0,
+        outOf,
+        mark: '',
+        comment: '',
+        answers
+      };
+      state.reflections.unshift(newRef);
+      currentRefId = newRef.id;
+      saveState();
+      renderReflectionList();
+      openReflection(newRef.id);
+      showToast('Added reflection entry.');
+    }
+
+    function renderReflectionList() {
+      const listEl = $('rmList');
+      const badge = $('rmCountBadge');
+      const filter = $('rmFilterStatus')?.value || 'all';
+      if (!listEl) return;
+
+      const unmarkedCount = state.reflections.filter(r => r.mark === '' || r.mark == null).length;
+      if (badge) badge.textContent = `${unmarkedCount} unmarked of ${state.reflections.length}`;
+
+      const view = state.reflections.filter(r => filter === 'todo' ? (r.mark === '' || r.mark == null) : true);
+      if (!view.length) {
+        listEl.innerHTML = `<p style="margin:0; font-size:0.82rem; color:var(--muted);">No reflections match this filter.</p>`;
+        if ($('rmWorkspace')) $('rmWorkspace').classList.add('hidden');
+        return;
+      }
+
+      listEl.innerHTML = view.map(r => {
+        const st = state.students.find(s => s.id === r.studentId) || { first: 'Student', last: '' };
+        const marked = r.mark !== '' && r.mark != null;
+        return `
+          <div class="ref-item ${r.id === currentRefId ? 'selected' : ''}" onclick="openReflection('${escapeHtml(r.id)}')">
+            <div class="flex-between">
+              <strong style="font-size:0.85rem;">${escapeHtml(st.last)}, ${escapeHtml(st.first)} — ${escapeHtml(r.title)}</strong>
+              ${marked ? `<span class="badge badge-pine">${r.mark} / ${r.outOf}</span>` : `<span class="badge badge-amber">Unmarked</span>`}
+            </div>
+            <div style="font-size:0.72rem; color:var(--muted); margin-top:2px;">
+              Song ${escapeHtml(r.songNum)} · ${escapeHtml(r.submitted)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (!currentRefId || !view.some(r => r.id === currentRefId)) {
+        openReflection(view[0].id);
+      }
+    }
+
+    function openReflection(id) {
+      currentRefId = id;
+      const r = state.reflections.find(x => x.id === id);
+      const ws = $('rmWorkspace');
+      if (!r || !ws) return;
+
+      ws.classList.remove('hidden');
+      const st = state.students.find(s => s.id === r.studentId) || { first: 'Student', last: '' };
+      if ($('rmStudentName')) $('rmStudentName').textContent = `${st.last}, ${st.first}`;
+      if ($('rmMeta')) $('rmMeta').textContent = `Song ${r.songNum} · ${r.title} · ${r.submitted}`;
+
+      const ansEl = $('rmAnswersContainer');
+      if (ansEl) {
+        ansEl.innerHTML = r.answers.map((a, aIdx) => `
+          <div class="card-white stack" style="gap:8px;">
+            <div class="flex-between">
+              <strong style="font-size:0.82rem;">${escapeHtml(a.q)}</strong>
+              <span style="font-size:0.74rem; color:var(--muted);">(${a.max} marks)</span>
+            </div>
+            <textarea rows="2" onchange="updateRmAnswerText(${aIdx}, this.value)" placeholder="Student's submitted answer...">${escapeHtml(a.a)}</textarea>
+            <div class="flex-row">
+              <span style="font-size:0.75rem; font-weight:700; color:var(--maple);">Mark:</span>
+              <input type="number" step="0.5" min="0" max="${a.max}" value="${escapeHtml(a.mark)}" style="width:68px; text-align:center;" oninput="updateRmAnswerMark(${aIdx}, this.value)" />
+              <span style="font-size:0.75rem; color:var(--muted);">/ ${a.max}</span>
+            </div>
+            <div class="flex-row" style="gap:6px;">
+              ${state.fbOptions.map(opt => {
+                const isOn = (a.tags || []).includes(opt.t);
+                const cls = opt.type === 'Strength' ? 'chip-strength' : 'chip-improve';
+                const safeTag = opt.t.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+                return `<button type="button" class="chip ${cls} ${isOn ? 'on' : ''}" onclick="toggleRmTag(${aIdx}, '${safeTag}')">${escapeHtml(opt.t)}</button>`;
+              }).join('')}
+            </div>
+            <input type="text" value="${escapeHtml(a.note || '')}" onchange="updateRmAnswerNote(${aIdx}, this.value)" placeholder="Optional note for this question..." />
+          </div>
+        `).join('');
+      }
+
+      if ($('rmTotalInput')) $('rmTotalInput').value = r.mark;
+      if ($('rmOutOf')) $('rmOutOf').textContent = `/ ${r.outOf}`;
+      if ($('rmOverallComment')) $('rmOverallComment').value = r.comment || '';
+      updateRmPenaltyPreview();
+    }
+
+    function updateRmAnswerText(aIdx, val) {
+      const r = state.reflections.find(x => x.id === currentRefId);
+      if (r && r.answers[aIdx]) r.answers[aIdx].a = val;
+    }
+
+    function updateRmAnswerMark(aIdx, val) {
+      const r = state.reflections.find(x => x.id === currentRefId);
+      if (!r || !r.answers[aIdx]) return;
+      r.answers[aIdx].mark = val;
+      const sum = r.answers.reduce((s, a) => s + (a.mark !== '' && !isNaN(Number(a.mark)) ? Number(a.mark) : 0), 0);
+      if ($('rmSumHint')) $('rmSumHint').textContent = `Sum: ${Math.round(sum * 100) / 100} / ${r.outOf}`;
+      if ($('rmTotalInput')) $('rmTotalInput').value = Math.round(sum * 100) / 100;
+      updateRmPenaltyPreview();
+    }
+
+    function updateRmAnswerNote(aIdx, val) {
+      const r = state.reflections.find(x => x.id === currentRefId);
+      if (r && r.answers[aIdx]) r.answers[aIdx].note = val;
+    }
+
+    function toggleRmTag(aIdx, tagText) {
+      const r = state.reflections.find(x => x.id === currentRefId);
+      if (!r || !r.answers[aIdx]) return;
+      const tags = r.answers[aIdx].tags || (r.answers[aIdx].tags = []);
+      const idx = tags.indexOf(tagText);
+      if (idx >= 0) tags.splice(idx, 1);
+      else tags.push(tagText);
+      openReflection(currentRefId);
+    }
+
+    function updateRmPenaltyPreview() {
+      const r = state.reflections.find(x => x.id === currentRefId);
+      const prev = $('rmPenaltyPreview');
+      if (!r || !prev) return;
+      const val = $('rmTotalInput')?.value;
+      if (val === '' || isNaN(Number(val))) {
+        prev.textContent = 'Enter question marks or a total score.';
+        return;
+      }
+      prev.textContent = `Final score preview: ${val} / ${r.outOf}`;
+    }
+
+    function saveReflectionMark(goNext) {
+      const r = state.reflections.find(x => x.id === currentRefId);
+      if (!r) return;
+      r.mark = $('rmTotalInput')?.value ?? '';
+      r.comment = ($('rmOverallComment')?.value || '').trim();
+      saveState();
+      addActivity(`Saved reflection mark (${r.mark || '0'}/${r.outOf})`, '#3B6B4C');
+      showToast('Reflection mark saved.');
+      if (goNext) {
+        const next = state.reflections.find(x => x.id !== r.id && (x.mark === '' || x.mark == null));
+        if (next) {
+          currentRefId = next.id;
+          renderReflectionList();
+          openReflection(next.id);
+          return;
+        }
+      }
+      renderReflectionList();
+    }
+
+    // ============================================================
+    // GRADEBOOK & STUDENT MODAL
+    // ============================================================
+   function renderGradebook() {
+      const listEl = $('gradebookList');
+      if (!listEl) return;
+      const q = ($('gbSearch')?.value || '').toLowerCase();
+      const filtered = state.students.filter(s => `${s.first} ${s.last} ${s.grade}`.toLowerCase().includes(q));
+
+      if (!filtered.length) {
+        listEl.innerHTML = `<p style="margin:0; font-size:0.84rem; color:var(--muted);">No matching students found.</p>`;
+        return;
+      }
+
+      // Collect ONLY song numbers that actually have at least one marked assessment or reflection
+      const markedPerfSongs = new Set();
+      state.assessments.forEach(a => {
+        if (a.pct != null && a.pct !== '' && !isNaN(Number(a.pct))) {
+          markedPerfSongs.add(String(a.songNum));
+        }
+      });
+
+      const markedRefSongs = new Set();
+      state.reflections.forEach(r => {
+        if (r.mark != null && r.mark !== '' && !isNaN(Number(r.mark))) {
+          markedRefSongs.add(String(r.songNum));
+        }
+      });
+
+      const allSongNums = Array.from(new Set([...markedPerfSongs, ...markedRefSongs]))
+        .sort((a, b) => Number(a) - Number(b));
+
+      // Build headers dynamically: only show columns for marked work
+      const headers = ['Student', 'Gr'];
+      allSongNums.forEach(n => {
+        if (markedPerfSongs.has(n)) headers.push(`S${n} perf %`);
+        if (markedRefSongs.has(n)) headers.push(`S${n} refl`);
+      });
+      if (markedPerfSongs.size > 0) headers.push('Avg perf %');
+      if (markedRefSongs.size > 0) headers.push('Avg refl %');
+      if (allSongNums.length > 0) headers.push('Overall %');
+
+      const rowsHtml = filtered.map(s => {
+        const perfVals = [];
+        const refPctVals = [];
+        let cols = '';
+
+        allSongNums.forEach(n => {
+          if (markedPerfSongs.has(n)) {
+            const a = state.assessments.find(x => x.studentId === s.id && String(x.songNum) === n);
+            const pVal = a && a.pct != null && a.pct !== '' ? Number(a.pct) : null;
+            if (pVal !== null && !isNaN(pVal)) perfVals.push(pVal);
+            cols += `<td class="col-num">${pVal !== null ? pVal + '%' : '—'}</td>`;
+          }
+          if (markedRefSongs.has(n)) {
+            const r = state.reflections.find(x => x.studentId === s.id && String(x.songNum) === n);
+            let rStr = '—';
+            if (r && r.mark !== '' && r.mark != null) {
+              const finalM = r.finalMark !== undefined && r.finalMark !== '' ? Number(r.finalMark) : Number(r.mark);
+              rStr = `${finalM}/${r.outOf || 0}`;
+              if (Number(r.outOf) > 0) refPctVals.push((finalM / Number(r.outOf)) * 100);
+            }
+            cols += `<td class="col-num">${rStr}</td>`;
+          }
+        });
+
+        const avgPerf = perfVals.length ? (perfVals.reduce((a, b) => a + b, 0) / perfVals.length) : null;
+        const avgRef = refPctVals.length ? (refPctVals.reduce((a, b) => a + b, 0) / refPctVals.length) : null;
+
+        let overall = null;
+        if (avgPerf !== null && avgRef !== null) overall = (avgPerf * 0.5) + (avgRef * 0.5);
+        else if (avgPerf !== null) overall = avgPerf;
+        else if (avgRef !== null) overall = avgRef;
+
+        let summaryCols = '';
+        if (markedPerfSongs.size > 0) {
+          summaryCols += `<td class="col-num">${avgPerf !== null ? Math.round(avgPerf * 10) / 10 + '%' : '—'}</td>`;
+        }
+        if (markedRefSongs.size > 0) {
+          summaryCols += `<td class="col-num">${avgRef !== null ? Math.round(avgRef * 10) / 10 + '%' : '—'}</td>`;
+        }
+        if (allSongNums.length > 0) {
+          summaryCols += `<td class="col-num col-overall">${overall !== null ? Math.round(overall * 10) / 10 + '%' : '—'}</td>`;
+        }
+
+        return `
+          <tr onclick="openStudentModal('${escapeHtml(s.id)}')">
+            <td><strong>${escapeHtml(s.last)}, ${escapeHtml(s.first)}</strong></td>
+            <td class="col-num">${escapeHtml(s.grade)}</td>
+            ${cols}
+            ${summaryCols}
+          </tr>
+        `;
+      }).join('');
+
+      listEl.className = 'gb-table-wrap';
+      listEl.innerHTML = `
+        <table class="gb-table">
+          <thead>
+            <tr>${headers.map(h => `<th>${h}</th>`).join('')}</tr>
+          </thead>
+          <tbody>${rowsHtml}</tbody>
+        </table>
+      `;
+    }
+
+    function openStudentModal(sId) {
+      const st = state.students.find(s => s.id === sId);
+      const modal = $('studentModal');
+      if (!st || !modal) return;
+      if ($('modalStudentName')) $('modalStudentName').textContent = `${st.last}, ${st.first}`;
+      if ($('modalStudentMeta')) $('modalStudentMeta').textContent = `Grade ${st.grade} · ${st.email}`;
+
+      const sAss = state.assessments.filter(a => a.studentId === sId);
+      if ($('modalBody')) {
+        $('modalBody').innerHTML = sAss.length
+          ? sAss.map(a => `
+              <div class="card-white stack" style="gap:4px;">
+                <div class="flex-between">
+                  <strong>Song ${escapeHtml(a.songNum)} — ${escapeHtml(a.title)}</strong>
+                  <span class="badge badge-maple">${a.pct}% (L${a.level})</span>
+                </div>
+                <div style="font-size:0.74rem; color:var(--muted);">${escapeHtml(a.date)}</div>
+                ${a.comment ? `<div style="font-size:0.8rem;">${escapeHtml(a.comment)}</div>` : ''}
+              </div>
+            `).join('')
+          : `<p style="margin:0; font-size:0.84rem; color:var(--muted);">No assessments recorded yet for this student.</p>`;
+      }
+      modal.classList.add('open');
+    }
+
+    function closeStudentModal() {
+      const modal = $('studentModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    // ============================================================
+    // BUILDER SUB-TABS: RUBRICS, QUESTIONS, CHIPS, SETTINGS
+    // ============================================================
+    function switchBuilderSub(sub) {
+      ['rubrics', 'questions', 'settings'].forEach(k => {
+        const panel = $('subpanel-' + k);
+        const btn = $('subtab-' + k);
+        if (panel) panel.classList.toggle('hidden', k !== sub);
+        if (btn) btn.classList.toggle('active', k === sub);
+      });
+    }
+
+    function renderRubricBuilder() {
+      if (!state.rubrics.some(r => r.id === activeRubricId)) activeRubricId = state.rubrics[0]?.id;
+      const chipsEl = $('rubricSchemeChips');
+      if (chipsEl) {
+        chipsEl.innerHTML = state.rubrics.map(r => `
+          <button type="button" class="chip ${r.id === activeRubricId ? 'on chip-improve' : ''}" onclick="selectRubricScheme('${escapeHtml(r.id)}')">${escapeHtml(r.label)}</button>
+        `).join('');
+      }
+
+      const active = state.rubrics.find(r => r.id === activeRubricId);
+      if (!active) return;
+      if ($('rbLabel')) $('rbLabel').value = active.label;
+
+      const editor = $('rbCategoriesEditor');
+      if (!editor) return;
+      editor.innerHTML = active.categories.map((cat, cIdx) => `
+        <div class="card-white stack" style="gap:6px;">
+          <div class="flex-row">
+            <input type="text" data-rb-cat="${cIdx}" value="${escapeHtml(cat.name)}" style="flex:1; font-weight:700;" />
+            <input type="number" data-rb-wt="${cIdx}" min="1" value="${cat.weight}" style="width:68px; text-align:center;" title="Weight" />
+          </div>
+          ${cat.criteria.map((cr, rIdx) => `
+            <input type="text" data-rb-cr="${cIdx}-${rIdx}" value="${escapeHtml(cr)}" />
+          `).join('')}
+        </div>
+      `).join('');
+    }
+
+    function selectRubricScheme(id) {
+      activeRubricId = id;
+      renderRubricBuilder();
+    }
+
+    function saveActiveRubric() {
+      const active = state.rubrics.find(r => r.id === activeRubricId);
+      if (!active) return;
+      active.label = ($('rbLabel')?.value || '').trim() || 'Untitled Rubric';
+      active.categories.forEach((cat, cIdx) => {
+        const cEl = document.querySelector(`[data-rb-cat="${cIdx}"]`);
+        const wEl = document.querySelector(`[data-rb-wt="${cIdx}"]`);
+        if (cEl) cat.name = cEl.value.trim() || cat.name;
+        if (wEl) cat.weight = Number(wEl.value) || 1;
+        cat.criteria = cat.criteria.map((cr, rIdx) => {
+          const crEl = document.querySelector(`[data-rb-cr="${cIdx}-${rIdx}"]`);
+          return crEl ? (crEl.value.trim() || cr) : cr;
+        });
+      });
+      saveState();
+      renderRubricBuilder();
+      showToast('Rubric saved.');
+    }
+
+    function createNewRubric() {
+      const r = {
+        id: 'R_' + Date.now(),
+        label: 'New Performance Rubric',
+        categories: [
+          { name: 'Process & Rehearsal', weight: 1, criteria: ['Productive rehearsal habits', 'Teamwork & focus'] },
+          { name: 'Technical Skills', weight: 2, criteria: ['Accuracy & control', 'Tone & expression'] },
+          { name: 'Performance', weight: 2, criteria: ['Stage presence', 'Rehearsed start & ending'] }
+        ]
+      };
+      state.rubrics.push(r);
+      activeRubricId = r.id;
+      saveState();
+      renderRubricBuilder();
+      showToast('Added new rubric scheme.');
+    }
+
+    function deleteActiveRubric() {
+      if (state.rubrics.length <= 1) return showToast('Keep at least one rubric scheme.');
+      state.rubrics = state.rubrics.filter(r => r.id !== activeRubricId);
+      activeRubricId = state.rubrics[0].id;
+      saveState();
+      renderRubricBuilder();
+      showToast('Rubric deleted.');
+    }
+
+    function renderQuestionsBuilder() {
+      const g = $('qbGrade')?.value || '10';
+      const list = state.questions[g] || (state.questions[g] = []);
+      const total = list.reduce((s, q) => s + Number(q.marks || 0), 0);
+      if ($('qbTotalPoints')) $('qbTotalPoints').textContent = `Total: ${total} mark${total === 1 ? '' : 's'}`;
+
+      const el = $('qbList');
+      if (!el) return;
+      el.innerHTML = list.map((q, idx) => `
+        <div class="card-white flex-row" style="align-items:center;">
+          <input type="text" value="${escapeHtml(q.num)}" onchange="updateQbField('${g}', ${idx}, 'num', this.value)" style="width:52px; text-align:center; font-weight:700;" />
+          <input type="text" class="qb-text-input" value="${escapeHtml(q.q)}" placeholder="Type or paste your question here..." onchange="updateQbField('${g}', ${idx}, 'q', this.value)" style="flex:1;" />
+          <input type="number" min="0" value="${Number(q.marks) || 0}" onchange="updateQbField('${g}', ${idx}, 'marks', Number(this.value) || 0, true)" style="width:62px; text-align:center; font-weight:700;" title="Marks" />
+          <button type="button" class="btn btn-danger-outline btn-sm" onclick="removeQbQuestion('${g}', ${idx})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function updateQbField(g, idx, key, val, rerender = false) {
+      if (!state.questions[g] || !state.questions[g][idx]) return;
+      state.questions[g][idx][key] = val;
+      saveState();
+      if (rerender) renderQuestionsBuilder();
+    }
+
+    function removeQbQuestion(g, idx) {
+      if (!state.questions[g]) return;
+      state.questions[g].splice(idx, 1);
+      saveState();
+      renderQuestionsBuilder();
+    }
+
+    function addReflectionQuestion() {
+      const g = $('qbGrade')?.value || '10';
+      const list = state.questions[g] || (state.questions[g] = []);
+      list.push({ num: String(list.length + 1), q: '', marks: 2 });
+      saveState();
+      renderQuestionsBuilder();
+      setTimeout(() => {
+        const inputs = document.querySelectorAll('.qb-text-input');
+        const last = inputs[inputs.length - 1];
+        if (last) {
+          last.focus();
+          last.setSelectionRange(0, 0);
+        }
+      }, 20);
+    }
+
+    function renderFbOptionsBuilder() {
+      const el = $('fbOptionsList');
+      if (!el) return;
+      el.innerHTML = state.fbOptions.map((o, i) => `
+        <div class="flex-row">
+          <input type="text" value="${escapeHtml(o.t)}" onchange="updateFbOption(${i}, 't', this.value)" placeholder="Feedback chip text..." style="flex:1;" />
+          <select onchange="updateFbOption(${i}, 'type', this.value)" style="width:110px;">
+            <option value="Strength" ${o.type === 'Strength' ? 'selected' : ''}>Strength</option>
+            <option value="Improve" ${o.type === 'Improve' ? 'selected' : ''}>Improve</option>
+          </select>
+          <button type="button" class="btn btn-danger-outline btn-sm" onclick="removeFbOption(${i})">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function updateFbOption(i, key, val) {
+      if (!state.fbOptions[i]) return;
+      state.fbOptions[i][key] = val;
+      saveState();
+    }
+
+    function removeFbOption(i) {
+      state.fbOptions.splice(i, 1);
+      saveState();
+      renderFbOptionsBuilder();
+    }
+
+    function addFeedbackOption() {
+      state.fbOptions.push({ t: '', type: 'Strength' });
+      saveState();
+      renderFbOptionsBuilder();
+    }
+
+    function populateSettingsForm() {
+      const s = state.settings;
+      if ($('setCourseCode')) $('setCourseCode').value = s.courseCode || '';
+      if ($('setCourseName')) $('setCourseName').value = s.courseName || '';
+      if ($('setSemester')) $('setSemester').value = s.semester || '';
+      if ($('setTeacher')) $('setTeacher').value = s.teacherName || '';
+      if ($('setLateRate')) $('setLateRate').value = s.lateRate ?? 5;
+      if ($('setLateMax')) $('setLateMax').value = s.lateMax ?? 15;
+    }
+
+    function saveAllSettings() {
+      const s = state.settings;
+      s.courseCode = ($('setCourseCode')?.value || '').trim() || 'COURSE1';
+      s.courseName = ($('setCourseName')?.value || '').trim() || 'Performance Class';
+      s.semester = ($('setSemester')?.value || '').trim() || 'Semester 1';
+      s.teacherName = ($('setTeacher')?.value || '').trim() || 'Teacher Name';
+      s.lateRate = Number($('setLateRate')?.value) || 0;
+      s.lateMax = Number($('setLateMax')?.value) || 15;
+      saveState();
+      renderDashboard();
+      showToast('Settings saved.');
+    }
+
+    // ============================================================
+    // CSV ROSTER PARSING, FILE UPLOAD & SPREADSHEET-EXACT EXPORTS
+    // ============================================================
+    function parseStudentsText(raw, nameOrder = 'auto', clsOverride = '') {
+      const headerRe = /^(first|last|surname|given|student|name|grade|email)\b/i;
+      return String(raw || '').split(/\r?\n/)
+        .map(l => l.trim())
+        .filter(Boolean)
+        .filter((line, idx) => !(idx === 0 && headerRe.test(line)))
+        .map((line, idx) => {
+          const delim = line.includes('\t') ? '\t' : ',';
+          const parts = line.split(delim).map(p => p.replace(/^"|"$/g, '').trim());
+          let first = '';
+          let last = '';
+          let grade = '10';
+          let email = '';
+
+          if (parts.length === 1 && line.includes(' ')) {
+            const sp = line.split(/\s+/);
+            first = sp[0];
+            last = sp.slice(1).join(' ');
+          } else {
+            const p0 = parts[0] || '';
+            const p1 = parts[1] || '';
+            const isLastFirst = nameOrder === 'lastFirst' ||
+              (nameOrder === 'auto' && parts.length >= 3 && !p0.includes('@') && /^\d+$/.test(parts[2] || ''));
+            if (isLastFirst) { last = p0; first = p1; }
+            else { first = p0; last = p1; }
+            grade = parts[2] || '10';
+            email = parts[3] || '';
+          }
+
+          if (!email) {
+            email = `${first.toLowerCase().replace(/[^a-z]/g, '')}.${last.toLowerCase().replace(/[^a-z]/g, '')}@board.ca`;
+          }
+
+          return {
+            id: 'st_' + Date.now() + '_' + idx + '_' + Math.floor(Math.random() * 999),
+            first: first || 'Student',
+            last: last || String(idx + 1),
+            grade: String(grade).replace(/\D/g, '') || '10',
+            cls: clsOverride || state.settings.courseCode,
+            email
+          };
+        });
+    }
+
+    function handleRosterCsvFile(input, target) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const text = String(e.target.result || '');
+        if (target === 'set' && $('setCsvInput')) {
+          $('setCsvInput').value = text;
+          const status = $('setCsvStatus');
+          if (status) {
+            const count = parseStudentsText(text, $('setNameOrder')?.value || 'auto').length;
+            status.textContent = `${count} rows loaded`;
+            status.classList.remove('hidden');
+          }
+        } else if (target === 'wiz' && $('wizStudentsInput')) {
+          $('wizStudentsInput').value = text;
+          updateWizStudentCount();
+        } else if (target === 'imp' && $('impCsvRoster')) {
+          $('impCsvRoster').value = text;
+        }
+        showToast(`Loaded ${file.name}`);
+      };
+      reader.readAsText(file);
+      input.value = '';
+    }
+
+    function importFromSettingsCsv() {
+      const raw = ($('setCsvInput')?.value || '').trim();
+      if (!raw) return showToast('Upload a CSV or paste rows first.');
+      const added = parseStudentsText(raw, $('setNameOrder')?.value || 'auto');
+      let count = 0;
+      added.forEach(st => {
+        if (!state.students.some(x => x.email === st.email)) {
+          state.students.push(st);
+          count++;
+        }
+      });
+      saveState();
+      if ($('setCsvInput')) $('setCsvInput').value = '';
+      if ($('setCsvStatus')) $('setCsvStatus').classList.add('hidden');
+      renderAll();
+      addActivity(`Imported ${count} student(s) into ${state.settings.courseCode}`, '#C85A17');
+      showToast(`Imported ${count} new student(s).`);
+    }
+
+    function csvCell(val) {
+      const s = String(val == null ? '' : val);
+      if (s.includes(',') || s.includes('"') || s.includes('\n')) {
+        return '"' + s.replace(/"/g, '""') + '"';
+      }
+      return s;
+    }
+
+    function exportD2LCSV() {
+      const headers = [
+        'Class', 'Student', 'Grade',
+        'S1 perf %', 'S1 reflection',
+        'S2 perf %', 'S2 reflection',
+        'S3 perf %', 'S3 reflection',
+        'S4 perf %', 'S4 reflection',
+        'Avg performance %', 'Avg reflection %'
+      ];
+
+      const rows = state.students.map(s => {
+        const cls = s.cls || state.settings.courseCode || '';
+        const name = `${s.last}, ${s.first}`;
+        const perfVals = [];
+        const refPctVals = [];
+        const songCols = [];
+
+        for (let n = 1; n <= 4; n++) {
+          const a = state.assessments.find(x => x.studentId === s.id && String(x.songNum) === String(n));
+          const r = state.reflections.find(x => x.studentId === s.id && String(x.songNum) === String(n));
+
+          const pVal = a && a.pct != null && a.pct !== '' ? Number(a.pct) : '';
+          if (pVal !== '' && !isNaN(pVal)) perfVals.push(pVal);
+
+          let rStr = '';
+          if (r && r.mark !== '' && r.mark != null) {
+            const finalM = r.finalMark !== undefined && r.finalMark !== '' ? r.finalMark : r.mark;
+            rStr = `${finalM}/${r.outOf || 0}`;
+            if (Number(r.outOf) > 0) refPctVals.push((Number(finalM) / Number(r.outOf)) * 100);
+          }
+          songCols.push(pVal, rStr);
+        }
+
+        const avgPerf = perfVals.length
+          ? Math.round((perfVals.reduce((a, b) => a + b, 0) / perfVals.length) * 10) / 10
+          : '';
+        const avgRef = refPctVals.length
+          ? Math.round((refPctVals.reduce((a, b) => a + b, 0) / refPctVals.length) * 10) / 10
+          : '';
+
+        return [cls, name, s.grade || '', ...songCols, avgPerf, avgRef].map(csvCell).join(',');
+      });
+
+      const csv = [headers.map(csvCell).join(','), ...rows].join('\n');
+      downloadFile(csv, `${state.settings.courseCode || 'COURSE1'}_Gradebook.csv`, 'text/csv;charset=utf-8;');
+      addActivity('Exported spreadsheet-exact Gradebook CSV', '#3B6B4C');
+      showToast('Gradebook CSV exported.');
+    }
+
+    function exportAssessmentsCSV() {
+      const headers = [
+        'Submitted', 'Song #', 'Song title', 'Artist', 'Class', 'Student', 'Email', 'Grade',
+        'Instrument / part', 'Group', 'Recording', 'Rehearsal notes', 'Group feedback',
+        'Individual comment', 'Mark %', 'Level', 'Reminder sent', 'Submission ID',
+        '★ [K] Accuracy of part', '★ [T] Rehearsal process', '★ [T] Musical decisions',
+        '★ [C] Ensemble & listening', '★ [C] Presentation', '★ [A] Technique & tone',
+        '★ [A] Challenge & growth',
+        'LS · Initiative', 'LS · Collaboration', 'LS · Independent work', 'LS · Responsibility',
+        'Rubric scheme', 'Rubric data'
+      ];
+
+      const rows = state.assessments.map(a => {
+        const st = state.students.find(s => s.id === a.studentId) || {};
+        const sk = a.skills || {};
+        const rd = a.rubricData || {};
+        return [
+          a.submitted || a.date || '',
+          a.songNum || '',
+          a.title || '',
+          a.artist || '',
+          st.cls || state.settings.courseCode || '',
+          st.last ? `${st.last}, ${st.first}` : '',
+          st.email || '',
+          st.grade || '',
+          a.instrument || '',
+          a.group || '',
+          a.audioLink || '',
+          a.rehearsalNotes || '',
+          a.groupFeedback || '',
+          a.comment || '',
+          a.pct ?? '',
+          a.level || '',
+          a.reminderSent || '',
+          a.id || '',
+          rd['[K] Accuracy of part'] || '',
+          rd['[T] Rehearsal process'] || '',
+          rd['[T] Musical decisions'] || '',
+          rd['[C] Ensemble & listening'] || '',
+          rd['[C] Presentation'] || '',
+          rd['[A] Technique & tone'] || '',
+          rd['[A] Challenge & growth'] || '',
+          sk['Initiative'] || '',
+          sk['Collaboration'] || '',
+          sk['Independent work'] || '',
+          sk['Responsibility'] || '',
+          a.rubricScheme || '',
+          rd && Object.keys(rd).length ? JSON.stringify(rd) : ''
+        ].map(csvCell).join(',');
+      });
+
+      const csv = [headers.map(csvCell).join(','), ...rows].join('\n');
+      downloadFile(csv, `${state.settings.courseCode || 'COURSE1'}_Assessments.csv`, 'text/csv;charset=utf-8;');
+      addActivity('Exported spreadsheet-exact Assessments CSV', '#3B6B4C');
+      showToast('Assessments CSV exported.');
+    }
+
+    function exportReflectionsCSV() {
+      const headers = [
+        'Submitted', 'Email', 'Student', 'Class', 'Grade', 'Song #', 'Song title',
+        'Watched recording', 'Self-mark /10', 'Reflection mark', 'Out of', 'Teacher comment',
+        'Answers', 'Next song – title', 'Next song – artist', 'Next song – link',
+        'Next song – instrument / part', 'Next song – group', 'Next song – goal',
+        'Answers data', 'Response ID', 'Days late', 'Late penalty (marks)',
+        'Final reflection mark', 'Marking data'
+      ];
+
+      const rows = state.reflections.map(r => {
+        const st = state.students.find(s => s.id === r.studentId) || {};
+        const ansText = Array.isArray(r.answers)
+          ? r.answers.map(a => `${a.q}: ${a.a}`).join('\n')
+          : '';
+        const ansData = Array.isArray(r.answers) ? JSON.stringify(r.answers) : '';
+        const finalM = r.finalMark !== undefined && r.finalMark !== '' ? r.finalMark : (r.mark ?? '');
+        return [
+          r.submitted || '',
+          st.email || '',
+          st.last ? `${st.last}, ${st.first}` : '',
+          st.cls || state.settings.courseCode || '',
+          st.grade || '',
+          r.songNum || '',
+          r.title || '',
+          r.watchedRecording || '',
+          r.selfMark ?? '',
+          r.mark ?? '',
+          r.outOf ?? '',
+          r.comment || '',
+          ansText,
+          r.nextTitle || '',
+          r.nextArtist || '',
+          r.nextLink || '',
+          r.nextInstrument || '',
+          r.nextGroup || '',
+          r.nextGoal || '',
+          ansData,
+          r.id || '',
+          r.daysLate ?? 0,
+          r.latePenalty ?? 0,
+          finalM,
+          r.markingData ? (typeof r.markingData === 'string' ? r.markingData : JSON.stringify(r.markingData)) : ''
+        ].map(csvCell).join(',');
+      });
+
+      const csv = [headers.map(csvCell).join(','), ...rows].join('\n');
+      downloadFile(csv, `${state.settings.courseCode || 'COURSE1'}_Reflections.csv`, 'text/csv;charset=utf-8;');
+      addActivity('Exported spreadsheet-exact Reflections CSV', '#3B6B4C');
+      showToast('Reflections CSV exported.');
+    }
+
+   function exportActiveClassJSON() {
+      const payload = Object.assign({}, state, {
+        feedbackBank: (state.fbOptions || []).map(o => ({
+          text: o.t,
+          type: String(o.type || '').toLowerCase().includes('strength') ? 'strength' : 'improve'
+        }))
+      });
+      const json = JSON.stringify(payload, null, 2);
+      downloadFile(json, `${state.settings.courseCode || 'COURSE1'}_backup.json`, 'application/json');
+      showToast('JSON backup exported.');
+    }
+
+    function downloadFile(content, filename, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // ============================================================
+    // IMPORT EXISTING CLASS MODAL
+    // ============================================================
+    function openImportClassModal() {
+      switchImportTab('json');
+      const modal = $('importClassModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeImportClassModal() {
+      const modal = $('importClassModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function switchImportTab(tab) {
+      if ($('impPanel-json')) $('impPanel-json').classList.toggle('hidden', tab !== 'json');
+      if ($('impPanel-csv')) $('impPanel-csv').classList.toggle('hidden', tab !== 'csv');
+      if ($('impTab-json')) $('impTab-json').classList.toggle('active', tab === 'json');
+      if ($('impTab-csv')) $('impTab-csv').classList.toggle('active', tab === 'csv');
+    }
+
+    function handleImportJsonFile(input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        if ($('impJsonText')) $('impJsonText').value = String(e.target.result || '');
+        showToast(`Loaded ${file.name}`);
+      };
+      reader.readAsText(file);
+      input.value = '';
+    }
+
+    function importClassFromJson() {
+      const raw = ($('impJsonText')?.value || '').trim();
+      if (!raw) return showToast('Upload or paste a JSON backup first.');
+      let parsed;
+      try {
+        parsed = JSON.parse(raw);
+      } catch (e) {
+        return showToast('Invalid JSON format: ' + e.message);
+      }
+      if (!parsed.settings || !Array.isArray(parsed.students)) {
+        return showToast('Invalid backup: missing settings or students.');
+      }
+
+      const base = createDefaultTemplate();
+      const clsCode = parsed.settings.courseCode || 'COURSE1';
+
+      // 1. Normalize settings
+      const settings = Object.assign({}, base.settings, parsed.settings, {
+        teacherName: parsed.settings.teacherName || parsed.settings.teacher || base.settings.teacherName
+      });
+
+      // 2. Normalize students (supports both legacy export and native app backups)
+      const students = parsed.students.map((st, idx) => {
+        let first = (st.first || st.firstName || '').trim();
+        let last = (st.last || st.lastName || '').trim();
+        const combined = (st.fullName || st.name || first || '').trim();
+        if (!last && combined.includes(',')) {
+          const parts = combined.split(',');
+          last = parts[0].trim();
+          first = parts.slice(1).join(',').trim();
+        } else if (!first && st.displayName) {
+          first = st.displayName.split(' ')[0].trim();
+        }
+        return {
+          id: st.id || ('st_' + clsCode.toLowerCase().replace(/[^a-z0-9]/g, '') + '_' + (idx + 1)),
+          first,
+          last,
+          grade: String(st.grade || ''),
+          cls: st.cls || clsCode,
+          email: st.email || ''
+        };
+      });
+
+      // Helper to match a legacy student name/email to our normalized student ID
+      function findStudentId(nameStr, emailStr) {
+        const em = String(emailStr || '').trim().toLowerCase();
+        if (em) {
+          const byEmail = students.find(s => s.email.toLowerCase() === em);
+          if (byEmail) return byEmail.id;
+        }
+        const nm = String(nameStr || '').trim().toLowerCase();
+        const byName = students.find(s =>
+          (s.last + ', ' + s.first).toLowerCase() === nm ||
+          (s.first + ' ' + s.last).toLowerCase() === nm
+        );
+        return byName ? byName.id : '';
+      }
+
+      // 3. Normalize rubrics (converts branchingSchemes object into rubrics array if present)
+      let rubrics = base.rubrics;
+      if (Array.isArray(parsed.rubrics) && parsed.rubrics.length) {
+        rubrics = parsed.rubrics;
+      } else if (parsed.branchingSchemes && typeof parsed.branchingSchemes === 'object') {
+        rubrics = Object.keys(parsed.branchingSchemes).map(key => ({
+          id: key,
+          label: parsed.branchingSchemes[key].label || key,
+          categories: parsed.branchingSchemes[key].categories || []
+        }));
+      }
+
+      // 4. Normalize reflections (matches ALC & AMU234 spreadsheet columns)
+      const qBank = parsed.questions && typeof parsed.questions === 'object' ? parsed.questions : base.questions;
+      const reflections = Array.isArray(parsed.reflections)
+        ? parsed.reflections.map((r, idx) => {
+            const stId = r.studentId || findStudentId(r.student, r.email);
+            const stObj = students.find(s => s.id === stId);
+            const gradeKey = String(r.grade || stObj?.grade || '10');
+            const tplQs = qBank[gradeKey] || qBank['10'] || [];
+
+            let rawAnswers = r.answers;
+            if (!Array.isArray(rawAnswers) && typeof r.answersData === 'string' && r.answersData.trim().startsWith('[')) {
+              try { rawAnswers = JSON.parse(r.answersData); } catch (e) { rawAnswers = []; }
+            }
+
+            const answers = Array.isArray(rawAnswers)
+              ? rawAnswers.map((a, aIdx) => {
+                  const tpl = tplQs[aIdx];
+                  const maxVal = Number(a.max) || Number(tpl?.marks) || 0;
+                  return {
+                    q: a.q || (tpl ? `${tpl.num}. ${tpl.q}` : `Question ${aIdx + 1}`),
+                    a: a.a || '',
+                    max: maxVal,
+                    mark: a.mark ?? '',
+                    tags: Array.isArray(a.tags) ? a.tags : [],
+                    note: a.note || ''
+                  };
+                })
+              : [];
+
+            const calcOutOf = answers.reduce((sum, a) => sum + (Number(a.max) || 0), 0);
+            return {
+              id: r.id || r.responseId || ('ref_' + idx),
+              studentId: stId,
+              songNum: String(r.songNum || r.song || ''),
+              title: r.title || r.songTitle || '',
+              submitted: r.submitted || '',
+              watchedRecording: r.watchedRecording || '',
+              selfMark: r.selfMark ?? '',
+              daysLate: Number(r.daysLate) || 0,
+              latePenalty: Number(r.latePenalty) || 0,
+              outOf: Number(r.outOf) > 0 ? Number(r.outOf) : calcOutOf,
+              mark: r.mark !== undefined ? r.mark : (r.reflectionMark ?? r.finalMark ?? ''),
+              finalMark: r.finalMark !== undefined ? r.finalMark : (r.mark ?? ''),
+              comment: r.comment || r.teacherComment || '',
+              nextTitle: r.nextTitle || '',
+              nextArtist: r.nextArtist || '',
+              nextLink: r.nextLink || '',
+              nextInstrument: r.nextInstrument || '',
+              nextGroup: r.nextGroup || '',
+              nextGoal: r.nextGoal || '',
+              markingData: r.markingData || '',
+              answers
+            };
+          })
+        : [];
+
+      // 5. Normalize assessments
+      const assessments = Array.isArray(parsed.assessments)
+        ? parsed.assessments.map((a, idx) => ({
+            id: a.id || a.submissionId || ('asmt_' + idx),
+            studentId: a.studentId || findStudentId(a.student, a.email),
+            songNum: String(a.songNum || a.song || ''),
+            title: a.title || a.songTitle || '',
+            artist: a.artist || '',
+            instrument: a.instrument || '',
+            group: a.group || '',
+            audioLink: a.audioLink || '',
+            pct: a.pct !== undefined ? a.pct : (a.markPct ?? null),
+            level: a.level || '',
+            rehearsalNotes: a.rehearsalNotes || '',
+            groupFeedback: a.groupFeedback || '',
+            comment: a.comment || a.individualComment || '',
+            reminderSent: a.reminderSent || '',
+            submitted: a.submitted || '',
+            rubricScheme: a.rubricScheme || '',
+            rubricData: a.rubricData || {},
+            skills: a.skills || {}
+          }))
+        : [];
+
+      const merged = {
+        settings,
+        rubrics,
+        fbOptions: Array.isArray(parsed.feedbackBank) && parsed.feedbackBank.length
+          ? parsed.feedbackBank.map(o => ({
+              t: String(o.text || o.t || '').trim(),
+              type: String(o.type || '').toLowerCase().includes('strength') ? 'Strength' : 'Improve'
+            })).filter(o => o.t)
+          : (Array.isArray(parsed.fbOptions) && parsed.fbOptions.length ? parsed.fbOptions : base.fbOptions),
+        questions: qBank,
+        students,
+        assessments,
+        reflections,
+        activity: Array.isArray(parsed.activity) && parsed.activity.length
+          ? parsed.activity
+          : [{ color: '#C85A17', text: `Imported ${clsCode} (${students.length} students, ${assessments.length} assessments, ${reflections.length} reflections)`, time: 'Just now' }]
+      };
+
+      const id = clsCode + '_' + Date.now().toString().slice(-3);
+      classesStore.classes[id] = merged;
+      classesStore.activeId = id;
+      state = JSON.parse(JSON.stringify(merged));
+      activeRubricId = state.rubrics[0]?.id || 'R_DEFAULT';
+      saveState();
+      closeImportClassModal();
+      renderAll();
+      showToast(`Imported ${clsCode} (${students.length} students)`);
+    }
+
+    function importClassFromSheetsCsv() {
+      const code = ($('impCsvCode')?.value || '').trim() || 'COURSE2';
+      const name = ($('impCsvName')?.value || '').trim() || 'Imported Class';
+      const rosterRaw = ($('impCsvRoster')?.value || '').trim();
+      if (!rosterRaw) return showToast('Please upload or paste a CSV roster.');
+
+      const newClass = createDefaultTemplate();
+      newClass.settings.courseCode = code;
+      newClass.settings.courseName = name;
+      newClass.students = parseStudentsText(rosterRaw, 'auto', code);
+      newClass.assessments = [];
+      newClass.reflections = [];
+      newClass.activity = [{ color: '#C85A17', text: `Imported ${code} (${newClass.students.length} students)`, time: 'Just now' }];
+
+      const id = code + '_' + Date.now().toString().slice(-3);
+      classesStore.classes[id] = newClass;
+      classesStore.activeId = id;
+      state = JSON.parse(JSON.stringify(newClass));
+      saveState();
+      closeImportClassModal();
+      renderAll();
+      showToast(`Created ${code} with ${state.students.length} students.`);
+    }
+
+    // ============================================================
+    // 5-STEP "NEW CLASS FROM SCRATCH" WIZARD
+    // ============================================================
+    function openNewClassWizard() {
+      wizStep = 1;
+      if ($('wizCourseCode')) $('wizCourseCode').value = '';
+      if ($('wizCourseName')) $('wizCourseName').value = '';
+      if ($('wizSemester')) $('wizSemester').value = 'Semester 1';
+      if ($('wizTeacher')) $('wizTeacher').value = state.settings.teacherName || 'Teacher Name';
+      if ($('wizStudentsInput')) $('wizStudentsInput').value = '';
+      if ($('wizStudentCount')) $('wizStudentCount').textContent = '0 students';
+
+      wizChips = [
+        { t: 'Great specific detail', type: 'Strength' },
+        { t: 'More detail needed', type: 'Improve' }
+      ];
+      wizQuestions = [
+        { q: 'What went well during your performance?', marks: 2 },
+        { q: 'What is one specific goal for your next task?', marks: 2 }
+      ];
+
+      renderWizChips();
+      renderWizQuestions();
+      updateWizardUI();
+
+      const modal = $('wizardModal');
+      if (modal) modal.classList.add('open');
+    }
+
+    function closeNewClassWizard() {
+      const modal = $('wizardModal');
+      if (modal) modal.classList.remove('open');
+    }
+
+    function updateWizStudentCount() {
+      const raw = ($('wizStudentsInput')?.value || '').trim();
+      const order = $('wizNameOrder')?.value || 'auto';
+      const count = raw ? parseStudentsText(raw, order).length : 0;
+      if ($('wizStudentCount')) $('wizStudentCount').textContent = `${count} student${count === 1 ? '' : 's'}`;
+    }
+
+    function renderWizChips() {
+      const el = $('wizChipsList');
+      if (!el) return;
+      el.innerHTML = wizChips.map((c, i) => `
+        <div class="flex-row">
+          <input type="text" value="${escapeHtml(c.t)}" onchange="wizChips[${i}].t=this.value" placeholder="Feedback chip text..." style="flex:1;" />
+          <select onchange="wizChips[${i}].type=this.value" style="width:110px;">
+            <option value="Strength" ${c.type === 'Strength' ? 'selected' : ''}>Strength</option>
+            <option value="Improve" ${c.type === 'Improve' ? 'selected' : ''}>Improve</option>
+          </select>
+          <button type="button" class="btn btn-danger-outline btn-sm" onclick="wizChips.splice(${i},1); renderWizChips();">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addWizChip() {
+      wizChips.push({ t: '', type: 'Strength' });
+      renderWizChips();
+    }
+
+    function renderWizQuestions() {
+      const total = wizQuestions.reduce((s, q) => s + Number(q.marks || 0), 0);
+      if ($('wizTotalMarks')) $('wizTotalMarks').textContent = `Total: ${total} mark${total === 1 ? '' : 's'}`;
+      const el = $('wizQuestionsList');
+      if (!el) return;
+      el.innerHTML = wizQuestions.map((q, i) => `
+        <div class="flex-row">
+          <input type="text" class="wiz-q-input" value="${escapeHtml(q.q)}" placeholder="Type or paste your question here..." onchange="wizQuestions[${i}].q=this.value" style="flex:1;" />
+          <input type="number" min="0" value="${Number(q.marks) || 0}" onchange="wizQuestions[${i}].marks=Number(this.value)||0; renderWizQuestions();" style="width:62px; text-align:center;" />
+          <button type="button" class="btn btn-danger-outline btn-sm" onclick="wizQuestions.splice(${i},1); renderWizQuestions();">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function addWizQuestion() {
+      wizQuestions.push({ q: '', marks: 2 });
+      renderWizQuestions();
+      setTimeout(() => {
+        const inputs = document.querySelectorAll('.wiz-q-input');
+        const last = inputs[inputs.length - 1];
+        if (last) {
+          last.focus();
+          last.setSelectionRange(0, 0);
+        }
+      }, 20);
+    }
+
+    function updateWizardUI() {
+      const titles = ['Course Info', 'Add Students', 'Rubric Categories', 'Feedback Chips', 'Reflection Questions'];
+      if ($('wizStepLabel')) $('wizStepLabel').textContent = `Step ${wizStep} of 5: ${titles[wizStep - 1]}`;
+      if ($('wizProgressBar')) $('wizProgressBar').style.width = `${wizStep * 20}%`;
+      for (let i = 1; i <= 5; i++) {
+        const stepEl = $('wiz-step-' + i);
+        if (stepEl) stepEl.classList.toggle('hidden', i !== wizStep);
+      }
+      if ($('wizBackBtn')) $('wizBackBtn').style.visibility = wizStep === 1 ? 'hidden' : 'visible';
+      if ($('wizNextBtn')) $('wizNextBtn').textContent = wizStep === 5 ? 'Finish & Create Class' : 'Next Step →';
+    }
+
+    function wizardNav(dir) {
+      if (dir === 1 && wizStep === 5) {
+        finishNewClassWizard();
+        return;
+      }
+      wizStep = Math.max(1, Math.min(5, wizStep + dir));
+      updateWizardUI();
+    }
+
+    function finishNewClassWizard() {
+      const code = ($('wizCourseCode')?.value || '').trim() || 'COURSE' + (Object.keys(classesStore.classes).length + 1);
+      const name = ($('wizCourseName')?.value || '').trim() || 'Performance Class';
+      const newClass = createDefaultTemplate();
+      newClass.settings.courseCode = code;
+      newClass.settings.courseName = name;
+      newClass.settings.semester = ($('wizSemester')?.value || '').trim() || 'Semester 1';
+      newClass.settings.teacherName = ($('wizTeacher')?.value || '').trim() || 'Teacher Name';
+
+      const rawStudents = ($('wizStudentsInput')?.value || '').trim();
+      newClass.students = rawStudents
+        ? parseStudentsText(rawStudents, $('wizNameOrder')?.value || 'auto', code)
+        : [];
+
+      newClass.rubrics = [
+        {
+          id: 'R_' + Date.now(),
+          label: ($('wizRubricName')?.value || '').trim() || 'Performance Rubric',
+          categories: [
+            { name: ($('wizCat1')?.value || '').trim() || 'Process', weight: Number($('wizCat1W')?.value) || 1, criteria: ['Productive rehearsal time', 'Focus & collaboration'] },
+            { name: ($('wizCat2')?.value || '').trim() || 'Skills', weight: Number($('wizCat2W')?.value) || 2, criteria: ['Technical accuracy', 'Expression & control'] },
+            { name: ($('wizCat3')?.value || '').trim() || 'Performance', weight: Number($('wizCat3W')?.value) || 2, criteria: ['Stage presence', 'Rehearsed start & ending'] }
+          ]
+        }
+      ];
+
+      newClass.fbOptions = wizChips.filter(c => c.t.trim());
+      if (!newClass.fbOptions.length) newClass.fbOptions = createDefaultTemplate().fbOptions;
+
+      newClass.questions['10'] = wizQuestions.map((q, i) => ({ num: String(i + 1), q: q.q, marks: Number(q.marks) || 0 }));
+      newClass.assessments = [];
+      newClass.reflections = [];
+      newClass.activity = [{ color: '#3B6B4C', text: `Created ${code} · ${name} (${newClass.students.length} students)`, time: 'Just now' }];
+
+      const id = code + '_' + Date.now().toString().slice(-3);
+      classesStore.classes[id] = newClass;
+      classesStore.activeId = id;
+      state = JSON.parse(JSON.stringify(newClass));
+      activeRubricId = state.rubrics[0].id;
+      qmLevels = [];
+      currentRefId = null;
+
+      saveState();
+      closeNewClassWizard();
+      renderAll();
+      switchTab('dashboard');
+      showToast(`Created ${code} · ${name}`);
+    }
+
+    // ============================================================
+    // INITIALIZATION
+    // ============================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAll();
+    });
+  </script>
+</body>
+</html>
